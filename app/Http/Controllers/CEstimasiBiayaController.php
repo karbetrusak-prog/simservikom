@@ -9,78 +9,73 @@ use Illuminate\Support\Facades\Mail;
 
 class CEstimasiBiayaController extends Controller
 {
-    // Mengambil ID pengguna yang sedang login.
-    // Angka 1 merupakan fallback sementara jika Auth belum terbaca.
     private function penggunaId()
     {
         return Auth::id() ?? 1;
     }
-
-    // ==================================================
-    // HALAMAN UTAMA ESTIMASI BIAYA
-    // ==================================================
 
     public function index()
     {
         return view('estimasi-biaya.index');
     }
 
-    // ==================================================
-    // S4-4-a MEMBUAT ESTIMASI BIAYA SERVIS
-    // ==================================================
+    /*
+    |--------------------------------------------------------------------------
+    | S4-4-a MEMBUAT ESTIMASI BIAYA SERVIS
+    |--------------------------------------------------------------------------
+    */
 
     public function create(Request $request)
     {
-        // Mengambil permintaan yang sudah memiliki:
-        // 1. Hasil diagnosis.
-        // 2. Penyebab dan tindakan perbaikan.
-
-        $permintaan = DB::table('service_requests')
-            ->join(
-                'service_diagnoses',
-                'service_diagnoses.service_request_id',
-                '=',
-                'service_requests.id'
-            )
-            ->join(
-                'repair_recommendations',
-                'repair_recommendations.service_request_id',
-                '=',
-                'service_requests.id'
-            )
-            ->leftJoin(
-                'users',
-                'users.id',
-                '=',
-                'service_requests.customer_id'
-            )
+        // Tampilkan SEMUA pengajuan yang statusnya relevan untuk dibuat estimasi,
+        // meskipun data diagnosis/rekomendasi belum lengkap.
+        $permintaan = DB::table('service_requests as sr')
+            ->leftJoin('service_diagnoses as sd', 'sd.service_request_id', '=', 'sr.id')
+            ->leftJoin('repair_recommendations as rr', 'rr.service_request_id', '=', 'sr.id')
+            ->leftJoin('users as u', 'u.id', '=', 'sr.customer_id')
+            ->whereIn('sr.request_status', [
+                'dalam_diagnosis',
+                'menunggu_estimasi',
+                'menunggu_persetujuan',
+                'diterima',
+                'dalam_pengerjaan',
+            ])
             ->select(
-                'service_requests.id',
-                'service_requests.request_code',
-                'service_requests.device_category',
-                'service_requests.device_brand',
-                'service_requests.device_model',
-                'service_diagnoses.id as diagnosis_id',
-                'service_diagnoses.diagnosis_result',
-                'service_diagnoses.damage_type',
-                'repair_recommendations.damage_cause',
-                'repair_recommendations.recommended_action',
-                'users.name as nama_pelanggan'
+                'sr.id',
+                'sr.request_code',
+                'sr.device_category',
+                'sr.device_brand',
+                'sr.device_model',
+                'sr.request_status',
+                'sd.id as diagnosis_id',
+                'sd.diagnosis_result',
+                'sd.damage_type',
+                'rr.damage_cause',
+                'rr.recommended_action',
+                'u.name as nama_pelanggan'
             )
-            ->orderByDesc('service_requests.id')
+            ->orderByDesc('sr.updated_at')
             ->get();
 
         $serviceRequestId = $request->query('service_request_id');
 
+        $pengajuanTerpilih = null;
+        if ($serviceRequestId) {
+            $pengajuanTerpilih = $permintaan->firstWhere('id', $serviceRequestId);
+        }
+
         return view('estimasi-biaya.create', compact(
             'permintaan',
-            'serviceRequestId'
+            'serviceRequestId',
+            'pengajuanTerpilih'
         ));
     }
 
-    // ==================================================
-    // PROSES SIMPAN ESTIMASI
-    // ==================================================
+    /*
+    |--------------------------------------------------------------------------
+    | PROSES SIMPAN ESTIMASI
+    |--------------------------------------------------------------------------
+    */
 
     public function store(Request $request)
     {
@@ -122,7 +117,6 @@ class CEstimasiBiayaController extends Controller
             'unit_price.*.numeric' => 'Harga harus berupa angka.',
         ]);
 
-        // Memastikan diagnosis sesuai dengan nomor servis.
         $diagnosis = DB::table('service_diagnoses')
             ->join(
                 'repair_recommendations',
@@ -148,7 +142,6 @@ class CEstimasiBiayaController extends Controller
                 ]);
         }
 
-        // Menghitung total rincian.
         $totalItem = 0;
 
         foreach ($request->item_name as $i => $nama) {
@@ -169,7 +162,6 @@ class CEstimasiBiayaController extends Controller
             $userId
         ) {
 
-            // Menghitung nomor revisi estimasi.
             $versi = DB::table('service_estimates')
                 ->where(
                     'service_request_id',
@@ -180,7 +172,6 @@ class CEstimasiBiayaController extends Controller
 
             $revisionNo = ($versi ?? 0) + 1;
 
-            // Menyimpan estimasi biaya.
             $estimateId = DB::table('service_estimates')
                 ->insertGetId([
                     'service_request_id' => $request->service_request_id,
@@ -197,7 +188,6 @@ class CEstimasiBiayaController extends Controller
                     'updated_at' => now(),
                 ]);
 
-            // Menyimpan rincian estimasi.
             foreach ($request->item_name as $i => $nama) {
 
                 $jumlah = (int) $request->quantity[$i];
@@ -216,7 +206,6 @@ class CEstimasiBiayaController extends Controller
                 ]);
             }
 
-            // Mengubah status permintaan servis.
             $oldStatus = DB::table('service_requests')
                 ->where('id', $request->service_request_id)
                 ->value('request_status');
@@ -228,7 +217,6 @@ class CEstimasiBiayaController extends Controller
                     'updated_at' => now(),
                 ]);
 
-            // Mencatat riwayat perubahan status.
             DB::table('service_request_status_histories')
                 ->insert([
                     'service_request_id' => $request->service_request_id,
@@ -251,9 +239,11 @@ class CEstimasiBiayaController extends Controller
             ]);
     }
 
-    // ==================================================
-    // S4-4-b MEMERIKSA RINCIAN ESTIMASI BIAYA
-    // ==================================================
+    /*
+    |--------------------------------------------------------------------------
+    | S4-4-b MEMERIKSA RINCIAN ESTIMASI BIAYA
+    |--------------------------------------------------------------------------
+    */
 
     public function review()
     {
@@ -404,9 +394,11 @@ class CEstimasiBiayaController extends Controller
             ]);
     }
 
-    // ==================================================
-    // S2-3-a MENYAMPAIKAN ESTIMASI KEPADA PELANGGAN
-    // ==================================================
+    /*
+    |--------------------------------------------------------------------------
+    | S2-3-a MENYAMPAIKAN ESTIMASI KEPADA PELANGGAN
+    |--------------------------------------------------------------------------
+    */
 
     public function delivery()
     {
@@ -600,7 +592,6 @@ class CEstimasiBiayaController extends Controller
                     'updated_at' => now(),
                 ]);
 
-            // Membuat data persetujuan pelanggan.
             $approvalAda = DB::table('estimate_approvals')
                 ->where('estimate_id', $id)
                 ->exists();
@@ -625,9 +616,11 @@ class CEstimasiBiayaController extends Controller
             ]);
     }
 
-    // ==================================================
-    // S1-4-a MENGELOLA ESTIMASI DAN RIWAYAT REVISI
-    // ==================================================
+    /*
+    |--------------------------------------------------------------------------
+    | S1-4-a MENGELOLA ESTIMASI DAN RIWAYAT REVISI
+    |--------------------------------------------------------------------------
+    */
 
     public function manage()
     {

@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('content')
@@ -90,6 +89,11 @@
         color: white;
     }
 
+    .chatbot-send:disabled {
+        background: #6ee7b7;
+        cursor: not-allowed;
+    }
+
     .quick-question {
         background: #ecfdf5;
         color: #065f46;
@@ -103,6 +107,64 @@
 
     .quick-question:hover {
         background: #d1fae5;
+    }
+
+    /* Loading bubble di dalam chat */
+    .chat-loading {
+        display: flex;
+        justify-content: flex-start;
+        margin-bottom: 18px;
+    }
+
+    .chat-loading .chat-bubble {
+        background: #e8f1ff;
+        color: #263238;
+        border-top-left-radius: 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .typing-dots {
+        display: inline-flex;
+        gap: 4px;
+        margin-top: 4px;
+    }
+
+    .typing-dots span {
+        width: 6px;
+        height: 6px;
+        background: #065f46;
+        border-radius: 50%;
+        animation: typing 1.4s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(1) { animation-delay: 0s; }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typing {
+        0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+        30% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    /* Disclaimer profesional */
+    .chatbot-disclaimer {
+        padding: 10px 18px;
+        background: #f8fafc;
+        border-top: 1px solid #e5e7eb;
+        font-size: 11.5px;
+        color: #64748b;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        line-height: 1.5;
+    }
+
+    .chatbot-disclaimer i {
+        color: #059669;
+        margin-top: 1px;
+        font-size: 13px;
     }
 
     @media (max-width: 768px) {
@@ -122,52 +184,40 @@
         .chatbot-send {
             padding: 10px 14px;
         }
+
+        .chatbot-disclaimer {
+            padding: 8px 12px;
+            font-size: 11px;
+        }
     }
 </style>
 
 <div class="container-fluid chatbot-page">
 
-    {{-- Judul halaman --}}
     <div class="mb-4">
         <h4 class="fw-bold mb-1">Chatbot SIMSERVIKOM</h4>
-
         <p class="text-muted mb-0">
             Pusat informasi layanan servis dan bantuan kendala sistem.
         </p>
     </div>
 
-    {{-- Card Chatbot --}}
     <div class="chatbot-card">
 
-        {{-- Header --}}
         <div class="chatbot-header">
             <div class="d-flex align-items-center">
-
                 <i class="fas fa-robot fa-2x me-3"></i>
-
                 <div>
-                    <h5 class="fw-bold mb-1">
-                        Chatbot SIMSERVIKOM
-                    </h5>
-
-                    <small>
-                        Tanyakan informasi layanan servis atau kendala
-                        penggunaan sistem.
-                    </small>
+                    <h5 class="fw-bold mb-1">Chatbot SIMSERVIKOM</h5>
+                    <small>Tanyakan informasi layanan servis atau kendala penggunaan sistem.</small>
                 </div>
-
             </div>
         </div>
 
-        {{-- Area Percakapan --}}
         <div class="chatbot-body" id="chatbotBody">
 
             @forelse($messages as $message)
-
                 <div class="chat-message {{ $message->sender }}">
-
                     <div class="chat-bubble">
-
                         @if($message->sender === 'bot')
                             <strong>Chatbot SIMSERVIKOM</strong>
                             <br>
@@ -175,147 +225,84 @@
 
                         {{ $message->message }}
 
-                        <div class="text-muted mt-2"
-                             style="font-size: 10px;">
-
+                        <div class="text-muted mt-2" style="font-size: 10px;">
                             {{ \Carbon\Carbon::parse($message->created_at)->format('H:i') }}
-
                         </div>
-
                     </div>
-
                 </div>
-
             @empty
-
                 <div class="text-center text-muted">
                     Belum ada percakapan.
                 </div>
-
             @endforelse
+
+            {{-- Placeholder loading yang akan diisi oleh JS --}}
+            <div id="loadingContainer"></div>
 
         </div>
 
-        {{-- Footer Chatbot --}}
         <div class="chatbot-footer">
 
-            {{-- Pertanyaan Populer --}}
             <div class="mb-3">
-
-                <small class="fw-bold text-muted">
-                    Pertanyaan populer:
-                </small>
-
+                <small class="fw-bold text-muted">Pertanyaan populer:</small>
                 <div class="mt-2">
-
-                    {{-- Cara Pengajuan Servis --}}
-                    <form action="{{ route('pelanggan.chatbot.send') }}"
-                          method="POST"
-                          class="d-inline">
-
+                    <form action="{{ route('pelanggan.chatbot.send') }}" method="POST" class="d-inline chatbot-form">
                         @csrf
-
-                        <button type="submit"
-                                name="message"
-                                value="Bagaimana cara mengajukan servis?"
-                                class="quick-question">
-
-                            <i class="fas fa-file-alt me-1"></i>
-                            Cara Pengajuan Servis
-
+                        <button type="submit" name="message" value="Bagaimana cara mengajukan servis?" class="quick-question">
+                            <i class="fas fa-file-alt me-1"></i> Cara Pengajuan Servis
                         </button>
-
                     </form>
 
-                    {{-- Status Servis --}}
-                    <form action="{{ route('pelanggan.chatbot.send') }}"
-                          method="POST"
-                          class="d-inline">
-
+                    <form action="{{ route('pelanggan.chatbot.send') }}" method="POST" class="d-inline chatbot-form">
                         @csrf
-
-                        <button type="submit"
-                                name="message"
-                                value="Bagaimana cara melihat status servis?"
-                                class="quick-question">
-
-                            <i class="fas fa-clipboard-list me-1"></i>
-                            Status Servis
-
+                        <button type="submit" name="message" value="Bagaimana cara melihat status servis?" class="quick-question">
+                            <i class="fas fa-clipboard-list me-1"></i> Status Servis
                         </button>
-
                     </form>
 
-                    {{-- Kendala Login --}}
-                    <form action="{{ route('pelanggan.chatbot.send') }}"
-                          method="POST"
-                          class="d-inline">
-
+                    <form action="{{ route('pelanggan.chatbot.send') }}" method="POST" class="d-inline chatbot-form">
                         @csrf
-
-                        <button type="submit"
-                                name="message"
-                                value="Saya gagal login"
-                                class="quick-question">
-
-                            <i class="fas fa-lock me-1"></i>
-                            Kendala Login
-
+                        <button type="submit" name="message" value="Saya gagal login" class="quick-question">
+                            <i class="fas fa-lock me-1"></i> Kendala Login
                         </button>
-
                     </form>
 
-                    {{-- Kendala Pengajuan --}}
-                    <form action="{{ route('pelanggan.chatbot.send') }}"
-                          method="POST"
-                          class="d-inline">
-
+                    <form action="{{ route('pelanggan.chatbot.send') }}" method="POST" class="d-inline chatbot-form">
                         @csrf
-
-                        <button type="submit"
-                                name="message"
-                                value="Saya gagal mengajukan servis"
-                                class="quick-question">
-
-                            <i class="fas fa-exclamation-circle me-1"></i>
-                            Kendala Pengajuan
-
+                        <button type="submit" name="message" value="Saya gagal mengajukan servis" class="quick-question">
+                            <i class="fas fa-exclamation-circle me-1"></i> Kendala Pengajuan
                         </button>
-
                     </form>
-
                 </div>
-
             </div>
 
-            {{-- Form Kirim Pesan --}}
-            <form action="{{ route('pelanggan.chatbot.send') }}"
-                  method="POST">
-
+            <form action="{{ route('pelanggan.chatbot.send') }}" method="POST" id="chatbotMainForm">
                 @csrf
-
                 <div class="d-flex gap-2">
-
                     <input type="text"
                            name="message"
+                           id="chatbotInput"
                            class="form-control chatbot-input"
                            placeholder="Ketik pertanyaan atau kendala Anda..."
                            maxlength="2000"
                            autocomplete="off"
                            required>
-
-                    <button type="submit"
-                            class="chatbot-send">
-
+                    <button type="submit" class="chatbot-send" id="chatbotSendBtn">
                         <i class="fas fa-paper-plane me-1"></i>
                         Kirim
-
                     </button>
-
                 </div>
-
             </form>
 
+        </div>
+
+        {{-- Disclaimer profesional --}}
+        <div class="chatbot-disclaimer">
+            <i class="fas fa-circle-info"></i>
+            <span>
+                Chatbot ini menggunakan teknologi AI dan dapat melakukan kesalahan.
+                Mohon verifikasi informasi penting dengan petugas SIMSERVIKOM.
+            </span>
         </div>
 
     </div>
@@ -325,13 +312,75 @@
 {{-- Scroll otomatis ke pesan terbaru --}}
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-
         const chatbotBody = document.getElementById('chatbotBody');
-
         if (chatbotBody) {
             chatbotBody.scrollTop = chatbotBody.scrollHeight;
         }
+    });
+</script>
 
+{{-- Loading state saat form dikirim --}}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const mainForm = document.getElementById('chatbotMainForm');
+        const input = document.getElementById('chatbotInput');
+        const sendBtn = document.getElementById('chatbotSendBtn');
+        const loadingContainer = document.getElementById('loadingContainer');
+        const chatbotBody = document.getElementById('chatbotBody');
+
+        function showLoading(userMessage) {
+            // Tambahkan bubble pelanggan sementara
+            const userBubble = document.createElement('div');
+            userBubble.className = 'chat-message pelanggan';
+            userBubble.innerHTML = `
+                <div class="chat-bubble">
+                    ${userMessage.replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+                </div>
+            `;
+            loadingContainer.appendChild(userBubble);
+
+            // Tambahkan bubble loading bot
+            const loadingBubble = document.createElement('div');
+            loadingBubble.className = 'chat-loading';
+            loadingBubble.innerHTML = `
+                <div class="chat-bubble">
+                    <strong>Chatbot SIMSERVIKOM</strong>
+                    <div class="typing-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            `;
+            loadingContainer.appendChild(loadingBubble);
+
+            chatbotBody.scrollTop = chatbotBody.scrollHeight;
+
+            // Nonaktifkan tombol saja, JANGAN nonaktifkan input sebelum data terkirim!
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Mengirim...';
+        }
+
+        if (mainForm) {
+            mainForm.addEventListener('submit', function (event) {
+                const message = input.value.trim();
+                if (message.length === 0) {
+                    event.preventDefault();
+                    return;
+                }
+                showLoading(message);
+            });
+        }
+
+        document.querySelectorAll('.chatbot-form').forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                const btn = form.querySelector('button');
+                const message = btn ? (btn.value || '') : '';
+                if (message.trim().length === 0) {
+                    event.preventDefault();
+                    return;
+                }
+                showLoading(message);
+            });
+        });
     });
 </script>
 
@@ -343,30 +392,28 @@
 
         // Notifikasi berhasil
         @if(session('success'))
-
             Swal.fire({
                 icon: 'success',
                 title: 'Berhasil!',
                 text: @json(session('success')),
                 confirmButtonText: 'OK',
                 confirmButtonColor: '#059669',
-                timer: 3000,
+                timer: 2500,
                 timerProgressBar: true
             });
-
         @endif
 
-        // Notifikasi error validasi
-        @if($errors->any())
-
+        // Info ringan jika ada pesan khusus (misal input kosong)
+        @if(session('chatbot_info'))
             Swal.fire({
-                icon: 'error',
-                title: 'Terjadi Kesalahan!',
-                text: @json($errors->first()),
-                confirmButtonText: 'Coba Lagi',
-                confirmButtonColor: '#dc2626'
+                icon: 'info',
+                title: 'Informasi',
+                text: @json(session('chatbot_info')),
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#059669',
+                timer: 2500,
+                timerProgressBar: true
             });
-
         @endif
 
     });

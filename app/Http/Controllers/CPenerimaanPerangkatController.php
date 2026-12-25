@@ -22,42 +22,47 @@ class CPenerimaanPerangkatController extends Controller
     // HALAMAN UTAMA PENERIMAAN PERANGKAT
     // =====================================================
 
-    
-public function index()
-{
-    $pengajuan = DB::table('service_requests')
-        ->join(
-            'service_request_inspections',
-            'service_request_inspections.service_request_id',
-            '=',
-            'service_requests.id'
-        )
-        ->leftJoin('users', 'users.id', '=', 'service_requests.customer_id')
-        ->leftJoin(
-            'device_receipts',
-            'device_receipts.service_request_id',
-            '=',
-            'service_requests.id'
-        )
-        ->select(
-            'service_requests.*',
-            'users.name as nama_pelanggan',
-            'device_receipts.id as receipt_id',
-            'device_receipts.acceptance_status'
-        )
-        // Hanya pengajuan yang sudah diperiksa dan dinyatakan lengkap.
-        ->where('service_request_inspections.inspection_result', 'lengkap')
-        // Jangan tampilkan pengajuan yang sudah diterima atau ditolak.
-        ->where(function ($query) {
-            $query->whereNull('device_receipts.id')
-                ->orWhere('device_receipts.acceptance_status', 'menunggu');
-        })
-        ->orderByDesc('service_requests.submitted_at')
-        ->first();
+    public function index()
+    {
+        // Hanya tampilkan perangkat dengan status 'menunggu_penerimaan'
+        // yang sudah lolos pemeriksaan dan belum selesai diterima/ditolak.
+        $daftarPengajuan = DB::table('service_requests')
+            ->join(
+                'service_request_inspections',
+                'service_request_inspections.service_request_id',
+                '=',
+                'service_requests.id'
+            )
+            ->leftJoin('users', 'users.id', '=', 'service_requests.customer_id')
+            ->leftJoin(
+                'device_receipts',
+                'device_receipts.service_request_id',
+                '=',
+                'service_requests.id'
+            )
+            ->select(
+                'service_requests.*',
+                'users.name as nama_pelanggan',
+                'device_receipts.id as receipt_id',
+                'device_receipts.acceptance_status',
+                'service_request_inspections.inspection_result'
+            )
+            ->where('service_request_inspections.inspection_result', 'lengkap')
+            ->where('service_requests.request_status', 'menunggu_penerimaan')
+            ->where(function ($query) {
+                $query->whereNull('device_receipts.id')
+                    ->orWhere('device_receipts.acceptance_status', 'menunggu');
+            })
+            ->orderByDesc('service_requests.submitted_at')
+            ->get();
 
-    return view('penerimaan-perangkat.index', compact('pengajuan'));
-}
+        $pengajuan = $daftarPengajuan->first();
 
+        return view('penerimaan-perangkat.index', compact(
+            'pengajuan',
+            'daftarPengajuan'
+        ));
+    }
 
     // =====================================================
     // S2-2-a: FORM IDENTITAS DAN KONDISI AWAL
@@ -71,12 +76,30 @@ public function index()
             ->where('service_request_id', $id)
             ->first();
 
+        // Dropdown daftar perangkat dengan status menunggu_penerimaan
+        $daftarPengajuan = DB::table('service_requests')
+            ->leftJoin('users', 'users.id', '=', 'service_requests.customer_id')
+            ->leftJoin('device_receipts', 'device_receipts.service_request_id', '=', 'service_requests.id')
+            ->select(
+                'service_requests.id',
+                'service_requests.request_code',
+                'service_requests.device_category',
+                'service_requests.device_brand',
+                'service_requests.device_model',
+                'service_requests.request_status',
+                'users.name as nama_pelanggan',
+                'device_receipts.acceptance_status'
+            )
+            ->where('service_requests.request_status', 'menunggu_penerimaan')
+            ->orderByDesc('service_requests.submitted_at')
+            ->get();
+
         return view('penerimaan-perangkat.identitas', compact(
             'pengajuan',
-            'receipt'
+            'receipt',
+            'daftarPengajuan'
         ));
     }
-
 
     // =====================================================
     // S2-2-a: SIMPAN IDENTITAS DAN KONDISI AWAL
@@ -120,7 +143,6 @@ public function index()
             ->with('success', 'Identitas dan kondisi awal berhasil disimpan.');
     }
 
-
     // =====================================================
     // S2-2-b: FORM KELENGKAPAN DAN AKSESORI
     // =====================================================
@@ -154,7 +176,6 @@ public function index()
         ));
     }
 
-
     // =====================================================
     // S2-2-b: SIMPAN KELENGKAPAN DAN AKSESORI
     // =====================================================
@@ -181,7 +202,6 @@ public function index()
         ]);
 
         DB::transaction(function () use ($validated, $receipt) {
-
             DB::table('device_receipts')
                 ->where('id', $receipt->id)
                 ->update([
@@ -190,7 +210,6 @@ public function index()
                     'updated_at' => now(),
                 ]);
 
-            // Menghapus checklist lama agar tidak terjadi duplikasi.
             DB::table('device_accessories')
                 ->where('device_receipt_id', $receipt->id)
                 ->delete();
@@ -214,7 +233,6 @@ public function index()
             ->route('penerimaan-perangkat.status', $id)
             ->with('success', 'Kelengkapan dan aksesori berhasil disimpan.');
     }
-
 
     // =====================================================
     // S2-2-c: FORM STATUS PENERIMAAN
@@ -244,7 +262,6 @@ public function index()
             'accessories'
         ));
     }
-
 
     // =====================================================
     // S2-2-c: SIMPAN STATUS PENERIMAAN
@@ -291,7 +308,6 @@ public function index()
             $id,
             $statusLama
         ) {
-            // Simpan status penerimaan sesuai ENUM device_receipts.
             DB::table('device_receipts')
                 ->where('id', $receipt->id)
                 ->update([
@@ -311,7 +327,15 @@ public function index()
                     'updated_at' => now(),
                 ]);
 
-            // Kirim notifikasi hanya jika status berubah menjadi diterima/ditolak.
+            if ($validated['acceptance_status'] === 'diterima') {
+                DB::table('service_requests')
+                    ->where('id', $id)
+                    ->update([
+                        'request_status' => 'dalam_diagnosis',
+                        'updated_at' => now(),
+                    ]);
+            }
+
             if (
                 $statusLama !== $validated['acceptance_status'] &&
                 in_array($validated['acceptance_status'], ['diterima', 'ditolak'])
@@ -328,7 +352,6 @@ public function index()
             ->route('penerimaan-perangkat.index')
             ->with('success', 'Status penerimaan perangkat berhasil diperbarui.');
     }
-
 
     // =====================================================
     // NOTIFIKASI PELANGGAN
@@ -358,7 +381,6 @@ public function index()
             'updated_at' => now(),
         ];
 
-        // Hanya gunakan kolom yang benar-benar tersedia.
         $data = array_filter(
             $data,
             fn ($value, $column) => Schema::hasColumn('notifications', $column),
@@ -367,7 +389,6 @@ public function index()
 
         DB::table('notifications')->insert($data);
     }
-
 
     // =====================================================
     // FUNGSI PENGAMBILAN DATA PENGAJUAN

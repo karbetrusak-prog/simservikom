@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('content')
@@ -102,6 +101,14 @@
     background: #087a32;
     color: white;
 }
+
+.penerimaan-page .pilih-box {
+    background: #eef8e8;
+    border: 1px solid #a7d89b;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+}
 </style>
 
 <div class="container-fluid penerimaan-page">
@@ -114,6 +121,33 @@
         </div>
 
         <div class="section-body">
+
+            {{-- DROPDOWN PILIH PERANGKAT STATUS MENUNGGU PENERIMAAN --}}
+            <div class="pilih-box">
+                <label class="form-label mb-1">
+                    <i class="bi bi-list-check"></i> Pilih Perangkat yang Akan Diproses
+                </label>
+
+                <select class="form-select"
+                        onchange="if(this.value){ window.location.href = this.value; }">
+                    <option value="">-- Pilih Nomor Pengajuan (Menunggu Penerimaan) --</option>
+
+                    @foreach($daftarPengajuan as $item)
+                        <option value="{{ route('penerimaan-perangkat.identitas', $item->id) }}"
+                                {{ $pengajuan->id == $item->id ? 'selected' : '' }}>
+                            {{ $item->request_code }}
+                            — {{ $item->nama_pelanggan }}
+                            — {{ ucfirst(str_replace('_', ' ', $item->device_category ?? '-')) }}
+                            {{ $item->device_brand ?? '' }} {{ $item->device_model ?? '' }}
+                            ({{ ucwords(str_replace('_', ' ', $item->request_status)) }})
+                        </option>
+                    @endforeach
+                </select>
+
+                <small class="text-muted">
+                    Daftar ini hanya menampilkan perangkat dengan status <strong>Menunggu Penerimaan</strong>.
+                </small>
+            </div>
 
             {{-- INDIKATOR TAHAP --}}
             <div class="step-indicator">

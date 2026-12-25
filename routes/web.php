@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -75,15 +74,12 @@ Route::post('/logout', [CLogoutController::class, 'logout'])
 
 Route::middleware('auth')->group(function () {
 
-    // Dashboard Admin
     Route::get('/dashboard-admin', [Cdashboardadmin::class, 'index'])
         ->name('dashboard.admin');
 
-    // Dashboard Teknisi
     Route::get('/dashboard-teknisi', [Cdashboardteknisi::class, 'index'])
         ->name('dashboard.teknisi');
 
-    // Dashboard Pelanggan
     Route::get('/dashboard-pelanggan', function () {
 
         if (Auth::user()->level !== 'pelanggan') {
@@ -94,7 +90,6 @@ Route::middleware('auth')->group(function () {
 
     })->name('dashboard.pelanggan');
 
-    // Dashboard Kasir
     Route::get('/dashboard-kasir', function () {
 
         if (Auth::user()->level !== 'kasir') {
@@ -105,8 +100,6 @@ Route::middleware('auth')->group(function () {
 
     })->name('dashboard.kasir');
 
-    // Dashboard Pemilik Toko
-    // Route lama tetap dipertahankan sebagai pengalihan
     Route::get('/dashboard-pemilik', function () {
 
         if (Auth::user()->level !== 'pemilik_toko') {
@@ -129,32 +122,15 @@ Route::prefix('pengajuan-servis')
     ->controller(PengajuanServisController::class)
     ->group(function () {
 
-        Route::get('/buat', 'create')
-            ->name('create');
-
-        Route::get('/langkah-1', 'step1')
-            ->name('step1');
-
-        Route::post('/langkah-1', 'storeStep1')
-            ->name('storeStep1');
-
-        Route::get('/langkah-2', 'step2')
-            ->name('step2');
-
-        Route::post('/langkah-2', 'storeStep2')
-            ->name('storeStep2');
-
-        Route::get('/langkah-3', 'step3')
-            ->name('step3');
-
-        Route::post('/langkah-3', 'storeStep3')
-            ->name('storeStep3');
-
-        Route::get('/konfirmasi', 'konfirmasi')
-            ->name('konfirmasi');
-
-        Route::post('/kirim', 'store')
-            ->name('store');
+        Route::get('/buat', 'create')->name('create');
+        Route::get('/langkah-1', 'step1')->name('step1');
+        Route::post('/langkah-1', 'storeStep1')->name('storeStep1');
+        Route::get('/langkah-2', 'step2')->name('step2');
+        Route::post('/langkah-2', 'storeStep2')->name('storeStep2');
+        Route::get('/langkah-3', 'step3')->name('step3');
+        Route::post('/langkah-3', 'storeStep3')->name('storeStep3');
+        Route::get('/konfirmasi', 'konfirmasi')->name('konfirmasi');
+        Route::post('/kirim', 'store')->name('store');
 
     });
 
@@ -168,20 +144,12 @@ Route::prefix('pemeriksaan-permintaan')
     ->controller(PemeriksaanPermintaanController::class)
     ->group(function () {
 
-        Route::get('/', 'index')
-            ->name('index');
-
-        Route::get('/kelengkapan', 'formKelengkapan')
-            ->name('kelengkapan');
-
-        Route::post('/kelengkapan', 'storeInspection')
-            ->name('simpanKelengkapan');
-
-        Route::get('/perubahan-status', 'formPerubahanStatus')
-            ->name('perubahanStatus');
-
-        Route::post('/perubahan-status', 'simpanPerubahanStatus')
-            ->name('simpanPerubahanStatus');
+        Route::get('/', 'index')->name('index');
+        Route::get('/detail/{id}', 'detail')->name('detail');
+        Route::get('/kelengkapan', 'formKelengkapan')->name('kelengkapan');
+        Route::post('/kelengkapan', 'storeInspection')->name('simpanKelengkapan');
+        Route::get('/perubahan-status', 'formPerubahanStatus')->name('perubahanStatus');
+        Route::post('/perubahan-status', 'simpanPerubahanStatus')->name('simpanPerubahanStatus');
 
     });
 
@@ -195,26 +163,13 @@ Route::prefix('penerimaan-perangkat')
     ->controller(CPenerimaanPerangkatController::class)
     ->group(function () {
 
-        Route::get('/', 'index')
-            ->name('index');
-
-        Route::get('/{id}/identitas', 'identitas')
-            ->name('identitas');
-
-        Route::post('/{id}/identitas', 'storeIdentitas')
-            ->name('identitas.store');
-
-        Route::get('/{id}/kelengkapan', 'kelengkapan')
-            ->name('kelengkapan');
-
-        Route::post('/{id}/kelengkapan', 'storeKelengkapan')
-            ->name('kelengkapan.store');
-
-        Route::get('/{id}/status', 'status')
-            ->name('status');
-
-        Route::post('/{id}/status', 'storeStatus')
-            ->name('status.store');
+        Route::get('/', 'index')->name('index');
+        Route::get('/{id}/identitas', 'identitas')->name('identitas');
+        Route::post('/{id}/identitas', 'storeIdentitas')->name('identitas.store');
+        Route::get('/{id}/kelengkapan', 'kelengkapan')->name('kelengkapan');
+        Route::post('/{id}/kelengkapan', 'storeKelengkapan')->name('kelengkapan.store');
+        Route::get('/{id}/status', 'status')->name('status');
+        Route::post('/{id}/status', 'storeStatus')->name('status.store');
 
     });
 
@@ -228,26 +183,13 @@ Route::prefix('diagnosis')
     ->controller(CDiagnosisController::class)
     ->group(function () {
 
-        Route::get('/', 'index')
-            ->name('index');
-
-        Route::get('/periksa-perangkat', 'periksa')
-            ->name('periksa');
-
-        Route::post('/periksa-perangkat', 'simpanPeriksa')
-            ->name('periksa.simpan');
-
-        Route::get('/hasil-diagnosis', 'hasilDiagnosis')
-            ->name('hasil');
-
-        Route::post('/hasil-diagnosis', 'simpanDiagnosis')
-            ->name('hasil.simpan');
-
-        Route::get('/penyebab-tindakan', 'penyebabTindakan')
-            ->name('tindakan');
-
-        Route::post('/penyebab-tindakan', 'simpanTindakan')
-            ->name('tindakan.simpan');
+        Route::get('/', 'index')->name('index');
+        Route::get('/periksa-perangkat', 'periksa')->name('periksa');
+        Route::post('/periksa-perangkat', 'simpanPeriksa')->name('periksa.simpan');
+        Route::get('/hasil-diagnosis', 'hasilDiagnosis')->name('hasil');
+        Route::post('/hasil-diagnosis', 'simpanDiagnosis')->name('hasil.simpan');
+        Route::get('/penyebab-tindakan', 'penyebabTindakan')->name('tindakan');
+        Route::post('/penyebab-tindakan', 'simpanTindakan')->name('tindakan.simpan');
 
     });
 
@@ -261,38 +203,17 @@ Route::prefix('estimasi-biaya')
     ->controller(CEstimasiBiayaController::class)
     ->group(function () {
 
-        Route::get('/', 'index')
-            ->name('index');
-
-        Route::get('/buat', 'create')
-            ->name('create');
-
-        Route::post('/simpan', 'store')
-            ->name('store');
-
-        Route::get('/pemeriksaan', 'review')
-            ->name('review');
-
-        Route::get('/pemeriksaan/{id}', 'reviewDetail')
-            ->name('review.detail');
-
-        Route::post('/keputusan/{id}', 'decision')
-            ->name('decision');
-
-        Route::get('/penyampaian', 'delivery')
-            ->name('delivery');
-
-        Route::get('/penyampaian/{id}', 'deliveryForm')
-            ->name('delivery.form');
-
-        Route::post('/kirim/{id}', 'send')
-            ->name('send');
-
-        Route::get('/kelola', 'manage')
-            ->name('kelola');
-
-        Route::get('/riwayat/{serviceRequestId}', 'history')
-            ->name('history');
+        Route::get('/', 'index')->name('index');
+        Route::get('/buat', 'create')->name('create');
+        Route::post('/simpan', 'store')->name('store');
+        Route::get('/pemeriksaan', 'review')->name('review');
+        Route::get('/pemeriksaan/{id}', 'reviewDetail')->name('review.detail');
+        Route::post('/keputusan/{id}', 'decision')->name('decision');
+        Route::get('/penyampaian', 'delivery')->name('delivery');
+        Route::get('/penyampaian/{id}', 'deliveryForm')->name('delivery.form');
+        Route::post('/kirim/{id}', 'send')->name('send');
+        Route::get('/kelola', 'manage')->name('kelola');
+        Route::get('/riwayat/{serviceRequestId}', 'history')->name('history');
 
     });
 
@@ -306,22 +227,11 @@ Route::prefix('persetujuan-estimasi')
     ->controller(CPersetujuanEstimasiController::class)
     ->group(function () {
 
-        // Pelanggan
-        Route::get('/pelanggan', 'indexPelanggan')
-            ->name('pelanggan.index');
-
-        Route::get('/pelanggan/{id}', 'detailPelanggan')
-            ->name('pelanggan.detail');
-
-        Route::post('/pelanggan/{id}/keputusan', 'keputusanPelanggan')
-            ->name('pelanggan.keputusan');
-
-        // Teknisi
-        Route::get('/teknisi', 'indexTeknisi')
-            ->name('teknisi.index');
-
-        Route::get('/teknisi/{id}', 'detailTeknisi')
-            ->name('teknisi.detail');
+        Route::get('/pelanggan', 'indexPelanggan')->name('pelanggan.index');
+        Route::get('/pelanggan/{id}', 'detailPelanggan')->name('pelanggan.detail');
+        Route::post('/pelanggan/{id}/keputusan', 'keputusanPelanggan')->name('pelanggan.keputusan');
+        Route::get('/teknisi', 'indexTeknisi')->name('teknisi.index');
+        Route::get('/teknisi/{id}', 'detailTeknisi')->name('teknisi.detail');
 
     });
 
@@ -337,41 +247,21 @@ Route::middleware('auth')
     ->group(function () {
 
         Route::get('/', function () {
-
             if (Auth::user()->level !== 'admin') {
                 abort(403, 'Anda tidak memiliki akses.');
             }
-
             return redirect()->route('penugasan-teknisi.data.index');
-
         })->name('index');
 
-        Route::get('/data-teknisi', 'dataTeknisi')
-            ->name('data.index');
-
-        Route::get('/data-teknisi/{id}', 'detailTeknisi')
-            ->name('data.detail');
-
-        Route::get('/penetapan', 'penetapan')
-            ->name('penetapan');
-
-        Route::post('/penetapan', 'simpanPenetapan')
-            ->name('penetapan.simpan');
-
-        Route::get('/jadwal', 'jadwal')
-            ->name('jadwal');
-
-        Route::get('/jadwal/{id}/edit', 'formJadwal')
-            ->name('jadwal.form');
-
-        Route::put('/jadwal/{id}', 'simpanJadwal')
-            ->name('jadwal.simpan');
-
-        Route::get('/tugas-saya', 'tugasTeknisi')
-            ->name('tugas.index');
-
-        Route::get('/tugas-saya/{id}', 'detailTugas')
-            ->name('tugas.detail');
+        Route::get('/data-teknisi', 'dataTeknisi')->name('data.index');
+        Route::get('/data-teknisi/{id}', 'detailTeknisi')->name('data.detail');
+        Route::get('/penetapan', 'penetapan')->name('penetapan');
+        Route::post('/penetapan', 'simpanPenetapan')->name('penetapan.simpan');
+        Route::get('/jadwal', 'jadwal')->name('jadwal');
+        Route::get('/jadwal/{id}/edit', 'formJadwal')->name('jadwal.form');
+        Route::put('/jadwal/{id}', 'simpanJadwal')->name('jadwal.simpan');
+        Route::get('/tugas-saya', 'tugasTeknisi')->name('tugas.index');
+        Route::get('/tugas-saya/{id}', 'detailTugas')->name('tugas.detail');
 
     });
 
@@ -386,23 +276,12 @@ Route::prefix('pengerjaan-servis')
     ->controller(Cpengerjaanservis::class)
     ->group(function () {
 
-        Route::get('/', 'index')
-            ->name('index');
-
-        Route::get('/detail/{id}', 'show')
-            ->name('show');
-
-        Route::post('/{id}/tindakan', 'simpanTindakan')
-            ->name('tindakan');
-
-        Route::post('/{id}/hasil', 'simpanHasil')
-            ->name('hasil');
-
-        Route::post('/{id}/status', 'perbaruiStatus')
-            ->name('status');
-
-        Route::post('/{id}/alasan', 'simpanAlasan')
-            ->name('alasan');
+        Route::get('/', 'index')->name('index');
+        Route::get('/detail/{id}', 'show')->name('show');
+        Route::post('/{id}/tindakan', 'simpanTindakan')->name('tindakan');
+        Route::post('/{id}/hasil', 'simpanHasil')->name('hasil');
+        Route::post('/{id}/status', 'perbaruiStatus')->name('status');
+        Route::post('/{id}/alasan', 'simpanAlasan')->name('alasan');
 
     });
 
@@ -417,32 +296,47 @@ Route::prefix('pembayaran-servis')
     ->controller(CPembayaranServis::class)
     ->group(function () {
 
-        Route::get('/', 'index')
+        Route::get('/', 'index')->name('index');
+
+        // Buat tagihan dari servis selesai
+        Route::get('/buat-tagihan/{serviceRequestId}', 'buatTagihan')
+            ->name('buat-tagihan');
+        Route::post('/buat-tagihan/{serviceRequestId}', 'simpanTagihan')
+            ->name('simpan-tagihan');
+
+        Route::get('/tagihan/{id}', 'show')->name('show');
+        Route::get('/catat/{id}', 'create')->name('create');
+        Route::post('/catat/{id}', 'store')->name('store');
+        Route::get('/verifikasi', 'verifikasi')->name('verifikasi');
+        Route::get('/verifikasi/{id}', 'showVerifikasi')->name('show-verifikasi');
+        Route::post('/verifikasi/{id}', 'simpanVerifikasi')->name('simpan-verifikasi');
+        Route::get('/riwayat', 'riwayat')->name('riwayat');
+        Route::get('/riwayat/{id}', 'detailRiwayat')->name('detail-riwayat');
+
+    });
+
+
+// ======================================================
+// 12B. PEMBAYARAN SERVIS - PELANGGAN
+// ======================================================
+
+Route::middleware('auth')
+    ->prefix('pembayaran-servis-saya')
+    ->name('pembayaran-servis.pelanggan.')
+    ->controller(CPembayaranServis::class)
+    ->group(function () {
+
+        Route::get('/', 'pelangganIndex')
             ->name('index');
 
-        Route::get('/tagihan/{id}', 'show')
+        Route::get('/tagihan/{id}', 'pelangganShow')
             ->name('show');
 
-        Route::get('/catat/{id}', 'create')
-            ->name('create');
+        Route::post('/tagihan/{id}/pilih-metode', 'pelangganPilihMetode')
+            ->name('pilih-metode');
 
-        Route::post('/catat/{id}', 'store')
-            ->name('store');
-
-        Route::get('/verifikasi', 'verifikasi')
-            ->name('verifikasi');
-
-        Route::get('/verifikasi/{id}', 'showVerifikasi')
-            ->name('show-verifikasi');
-
-        Route::post('/verifikasi/{id}', 'simpanVerifikasi')
-            ->name('simpan-verifikasi');
-
-        Route::get('/riwayat', 'riwayat')
-            ->name('riwayat');
-
-        Route::get('/riwayat/{id}', 'detailRiwayat')
-            ->name('detail-riwayat');
+        Route::post('/tagihan/{id}/unggah-bukti', 'pelangganUnggahBukti')
+            ->name('unggah-bukti');
 
     });
 
@@ -457,7 +351,6 @@ Route::middleware('auth')
     ->controller(CPengembalianPerangkatController::class)
     ->group(function () {
 
-        // Halaman Utama
         Route::get('/', function () {
 
             if (Auth::user()->level === 'admin') {
@@ -472,33 +365,50 @@ Route::middleware('auth')
 
         })->name('index');
 
-        // Pelanggan
-        Route::get('/pelanggan', 'indexPelanggan')
-            ->name('pelanggan');
+        // =========================
+        // PELANGGAN
+        // =========================
+        Route::get('/pelanggan', 'indexPelanggan')->name('pelanggan');
 
-        Route::get('/pelanggan/detail/{id}', 'detailPelanggan')
-            ->name('pelanggan.detail');
+        // Detail pelanggan berdasarkan service_request_id (sr.id)
+        Route::get('/pelanggan/detail/{id}', 'detailPelanggan')->name('pelanggan.detail');
 
-        Route::post('/metode/{serviceRequestId}', 'simpanMetode')
-            ->name('metode.simpan');
+        // Simpan metode pengembalian (di toko / kurir eksternal)
+        Route::post('/metode/{serviceRequestId}', 'simpanMetode')->name('metode.simpan');
 
-        Route::post('/biaya/{id}/keputusan', 'keputusanBiaya')
-            ->name('keputusan-biaya');
+        // Keputusan biaya kurir oleh pelanggan (setuju / tolak + alasan)
+        Route::post('/biaya/{id}/keputusan', 'keputusanBiaya')->name('keputusan-biaya');
 
-        Route::get('/riwayat', 'riwayatPelanggan')
-            ->name('riwayat');
+        // Pembayaran biaya kurir oleh pelanggan (upload bukti)
+        Route::post('/pelanggan/bayar-kurir/{id}', 'pelangganBayarKurir')->name('pelanggan.bayar-kurir');
 
-        // Admin
-        Route::get('/admin', 'indexAdmin')
-            ->name('admin.index');
+        // Riwayat pengembalian pelanggan
+        Route::get('/riwayat', 'riwayatPelanggan')->name('riwayat');
 
-        Route::get('/admin/detail/{id}', 'detailAdmin')
-            ->name('admin.detail');
+        // =========================
+        // ADMIN
+        // =========================
+        Route::get('/admin', 'indexAdmin')->name('admin.index');
+        Route::get('/admin/detail/{id}', 'detailAdmin')->name('admin.detail');
 
-        Route::post('/admin/{id}/simpan', 'simpanPengelolaan')
-            ->name('admin.simpan');
+        // Simpan perubahan admin (biaya, status, catatan) - alias POST
+        Route::post('/admin/{id}/simpan', 'simpanPengelolaan')->name('admin.simpan');
+
+        // Update admin (PUT) - dipakai oleh form di detail.blade.php
+        Route::put('/admin/update/{id}', 'simpanPengelolaan')->name('admin.update');
+
+        // Verifikasi pembayaran kurir oleh admin (otomatis ubah status ke dalam_proses)
+        Route::post('/admin/{id}/verifikasi-kurir', 'verifikasiKurir')->name('admin.verifikasi-kurir');
+
+        // Tolak pembayaran kurir oleh admin (wajib alasan)
+        Route::post('/admin/{id}/tolak-pembayaran', 'tolakPembayaranKurir')->name('admin.tolak-pembayaran');
 
     });
+
+// Route cadangan reverse geocoding (OpenStreetMap Nominatim)
+Route::middleware('auth')
+    ->get('/api/reverse-geocode', [CPengembalianPerangkatController::class, 'reverseGeocode'])
+    ->name('api.reverse-geocode');
 
 
 // ======================================================
@@ -511,23 +421,12 @@ Route::middleware('auth')
     ->controller(CAkunInternal::class)
     ->group(function () {
 
-        Route::get('/', 'index')
-            ->name('index');
-
-        Route::get('/tambah', 'create')
-            ->name('create');
-
-        Route::post('/simpan', 'store')
-            ->name('store');
-
-        Route::get('/{id}/edit', 'edit')
-            ->name('edit');
-
-        Route::put('/{id}/update', 'update')
-            ->name('update');
-
-        Route::delete('/{id}/hapus', 'destroy')
-            ->name('destroy');
+        Route::get('/', 'index')->name('index');
+        Route::get('/tambah', 'create')->name('create');
+        Route::post('/simpan', 'store')->name('store');
+        Route::get('/{id}/edit', 'edit')->name('edit');
+        Route::put('/{id}/update', 'update')->name('update');
+        Route::delete('/{id}/hapus', 'destroy')->name('destroy');
 
     });
 
@@ -542,33 +441,14 @@ Route::middleware('auth')
     ->controller(CPemantauanServisController::class)
     ->group(function () {
 
-        // PELANGGAN: STATUS SERVIS
-        Route::get('/status', 'indexStatus')
-            ->name('status');
-
-        Route::get('/status/detail/{id}', 'detailStatus')
-            ->name('status.detail');
-
-        // PELANGGAN: RIWAYAT SERVIS
-        Route::get('/riwayat', 'indexRiwayat')
-            ->name('riwayat');
-
-        Route::get('/riwayat/detail/{id}', 'detailRiwayat')
-            ->name('riwayat.detail');
-
-        // ADMIN: PEMANTAUAN SERVIS
-        Route::get('/admin', 'indexAdmin')
-            ->name('admin.index');
-
-        Route::get('/admin/detail/{id}', 'detailAdmin')
-            ->name('admin.detail');
-
-        // TEKNISI: RIWAYAT PEKERJAAN
-        Route::get('/teknisi/riwayat', 'indexTeknisi')
-            ->name('teknisi.riwayat');
-
-        Route::get('/teknisi/detail/{id}', 'detailTeknisi')
-            ->name('teknisi.detail');
+        Route::get('/status', 'indexStatus')->name('status');
+        Route::get('/status/detail/{id}', 'detailStatus')->name('status.detail');
+        Route::get('/riwayat', 'indexRiwayat')->name('riwayat');
+        Route::get('/riwayat/detail/{id}', 'detailRiwayat')->name('riwayat.detail');
+        Route::get('/admin', 'indexAdmin')->name('admin.index');
+        Route::get('/admin/detail/{id}', 'detailAdmin')->name('admin.detail');
+        Route::get('/teknisi/riwayat', 'indexTeknisi')->name('teknisi.riwayat');
+        Route::get('/teknisi/detail/{id}', 'detailTeknisi')->name('teknisi.detail');
 
     });
 
@@ -583,22 +463,15 @@ Route::middleware('auth')
     ->controller(CNotifikasiServisController::class)
     ->group(function () {
 
-        // ADMIN - PERUBAHAN STATUS SERVIS
-        Route::get('/admin', 'indexAdmin')
-            ->name('admin.index');
+        Route::get('/admin', 'indexAdmin')->name('admin.index');
+        Route::get('/admin/edit/{id}', 'editStatus')->name('admin.edit');
+        Route::put('/admin/update/{id}', 'updateStatus')->name('admin.update');
 
-        Route::get('/admin/edit/{id}', 'editStatus')
-            ->name('admin.edit');
-
-        Route::put('/admin/update/{id}', 'updateStatus')
-            ->name('admin.update');
-
-        // PELANGGAN - NOTIFIKASI SERVIS
-        Route::get('/', 'index')
-            ->name('index');
-
-        Route::get('/detail/{id}', 'detail')
-            ->name('detail');
+        Route::get('/', 'index')->name('index');
+        Route::get('/json/dropdown', 'dropdown')->name('dropdown');
+        Route::delete('/hapus-semua/all', 'destroyAll')->name('destroy-all');
+        Route::get('/detail/{id}', 'detail')->name('detail');
+        Route::delete('/{id}', 'destroy')->name('destroy');
 
     });
 
@@ -630,19 +503,15 @@ Route::middleware(['auth'])
     ->name('admin.')
     ->group(function () {
 
-        // S2-9-a: Mengelola Jenis Layanan Servis
         Route::resource('service-types', ServiceTypeController::class)
             ->except(['show']);
 
-        // S2-9-a: Mengelola Prosedur Layanan Servis
         Route::resource('service-procedures', ServiceProcedureController::class)
             ->except(['show']);
 
-        // S2-9-b: Mengelola Keahlian Teknisi
         Route::resource('technician-skills', TechnicianSkillController::class)
             ->except(['show']);
 
-        // S2-9-b: Mengelola Ketersediaan Teknisi
         Route::resource('technician-availabilities', TechnicianAvailabilityController::class)
             ->except(['show']);
 
@@ -653,37 +522,28 @@ Route::middleware(['auth'])
 // 19. PEMANTAUAN DAN PELAPORAN - PEMILIK TOKO
 // ======================================================
 
-
-// ROUTE PEMILIK TOKO
 Route::middleware(['auth'])
     ->prefix('pemilik')
     ->name('pemilik.')
     ->controller(CPemantauanPelaporanController::class)
     ->group(function () {
 
-        // S5-1-a: Dashboard Aktivitas Servis
         Route::get('/dashboard-aktivitas', 'dashboardAktivitas')
             ->name('dashboard.aktivitas');
 
-        // S5-2-a: Laporan Operasional Servis
         Route::get('/laporan-operasional', 'laporanOperasional')
             ->name('laporan.operasional');
 
-        // S5-3-a: Laporan Pembayaran dan Pendapatan
         Route::get('/laporan-pembayaran', 'laporanPembayaran')
             ->name('laporan.pembayaran');
 
-        // S5-4-a: Pemantauan Penugasan dan Pengembalian
         Route::get('/pemantauan-penugasan', 'pemantauanPenugasan')
             ->name('pemantauan.penugasan');
 
-        // S5-5-a: Rekapitulasi Pekerjaan Teknisi
         Route::get('/rekap-teknisi', 'rekapTeknisi')
             ->name('rekap.teknisi');
 
-        // S5-6-a: Cetak dan Unduh Laporan Operasional
         Route::get('/cetak-laporan', 'cetakLaporan')
             ->name('laporan.cetak');
 
     });
-

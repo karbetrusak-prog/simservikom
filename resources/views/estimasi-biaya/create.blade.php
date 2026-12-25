@@ -1,27 +1,18 @@
-
 @extends('layouts.app')
 
 @section('content')
 
 <style>
-    /* ===== HALAMAN ===== */
     .estimasi-create {
         padding: 20px 10px;
         animation: masukHalaman .45s ease;
     }
 
     @keyframes masukHalaman {
-        from {
-            opacity: 0;
-            transform: translateY(15px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        from { opacity: 0; transform: translateY(15px); }
+        to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* ===== KARTU ===== */
     .estimate-card {
         max-width: 1050px;
         border: 1px solid #edf0ee;
@@ -60,7 +51,6 @@
         box-shadow: 0 6px 15px rgba(7,131,79,.15);
     }
 
-    /* ===== INPUT ===== */
     .estimate-input {
         border: 1px solid #dce4df;
         border-radius: 9px;
@@ -82,7 +72,6 @@
         background: #f5f8f6;
     }
 
-    /* ===== TABEL ===== */
     .estimate-table {
         border-color: #e2e8e4;
     }
@@ -108,7 +97,6 @@
         vertical-align: middle;
     }
 
-    /* ===== TOTAL ===== */
     .estimate-total {
         background: #d9f5e5;
         border: 1px solid #c3ebd3;
@@ -122,7 +110,6 @@
         box-shadow: 0 5px 15px rgba(7,131,79,.10);
     }
 
-    /* ===== TOMBOL ===== */
     .btn-estimate {
         background: #07834f;
         color: white;
@@ -162,7 +149,6 @@
         transform: scale(1.1);
     }
 
-    /* ===== LABEL DAN SECTION ===== */
     .estimate-label {
         color: #26384b;
         font-size: 13px;
@@ -178,17 +164,9 @@
     }
 
     @media(max-width:768px) {
-        .estimate-card .card-body {
-            padding: 20px !important;
-        }
-
-        .estimate-heading {
-            font-size: 19px;
-        }
-
-        .estimate-table {
-            min-width: 750px;
-        }
+        .estimate-card .card-body { padding: 20px !important; }
+        .estimate-heading { font-size: 19px; }
+        .estimate-table { min-width: 750px; }
     }
 </style>
 
@@ -203,7 +181,6 @@
                 <div class="estimate-icon">
                     <i class="bi bi-calculator-fill"></i>
                 </div>
-
                 <div>
                     <h4 class="estimate-heading mb-1">
                         Membuat Estimasi Biaya Servis
@@ -251,13 +228,15 @@
 
                             @foreach ($permintaan as $p)
                                 <option value="{{ $p->id }}"
-                                    data-perangkat="{{ $p->device_brand }} {{ $p->device_model }}"
-                                    data-diagnosis="{{ $p->diagnosis_result }}"
+                                    data-perangkat="{{ $p->device_brand ?? '-' }} {{ $p->device_model ?? '' }}"
+                                    data-diagnosis="{{ $p->diagnosis_result ?? '-' }}"
                                     data-diagnosis-id="{{ $p->diagnosis_id }}"
+                                    data-status="{{ $p->request_status }}"
                                     {{ old('service_request_id', $serviceRequestId) == $p->id ? 'selected' : '' }}>
 
                                     {{ $p->request_code }}
-                                    - {{ $p->device_brand }} {{ $p->device_model }}
+                                    - {{ $p->device_brand ?? '-' }} {{ $p->device_model ?? '' }}
+                                    ({{ ucwords(str_replace('_', ' ', $p->request_status)) }})
 
                                 </option>
                             @endforeach
@@ -270,6 +249,15 @@
                             <i class="bi bi-search"></i>
                         </button>
                     </div>
+
+                    <small class="text-muted d-block mt-1">
+                        Daftar hanya menampilkan pengajuan berstatus
+                        <strong>Dalam Diagnosis</strong>,
+                        <strong>Menunggu Estimasi</strong>,
+                        <strong>Menunggu Persetujuan</strong>,
+                        <strong>Diterima</strong>, dan
+                        <strong>Dalam Pengerjaan</strong>.
+                    </small>
                 </div>
 
                 <input type="hidden"
@@ -284,7 +272,6 @@
                 </div>
 
                 <div class="row g-3 mb-4">
-
                     <div class="col-md-6">
                         <label class="estimate-label">Perangkat</label>
                         <input type="text"
@@ -302,7 +289,6 @@
                                   placeholder="Hasil diagnosis"
                                   readonly></textarea>
                     </div>
-
                 </div>
 
                 {{-- RINCIAN ESTIMASI --}}
@@ -328,25 +314,24 @@
                         </thead>
 
                         <tbody>
-
                             @php
                                 $jumlahBaris = count(old('item_name', ['']));
+                                $oldItems = old('item_name', ['']);
+                                $oldQty = old('quantity', [1]);
+                                $oldPrice = old('unit_price', [0]);
+                                $oldType = old('item_type', ['jasa']);
                             @endphp
 
                             @for ($i = 0; $i < $jumlahBaris; $i++)
                                 <tr>
-
-                                    <td class="nomor text-center">
-                                        {{ $i + 1 }}
-                                    </td>
+                                    <td class="nomor text-center">{{ $i + 1 }}</td>
 
                                     <td>
                                         <input type="text"
                                                name="item_name[]"
                                                class="form-control form-control-sm estimate-input"
-                                               value="{{ old('item_name.'.$i) }}"
+                                               value="{{ $oldItems[$i] ?? '' }}"
                                                required>
-
                                         <input type="hidden"
                                                name="item_notes[]"
                                                value="{{ old('item_notes.'.$i) }}">
@@ -355,9 +340,9 @@
                                     <td>
                                         <select name="item_type[]"
                                                 class="form-select form-select-sm estimate-input">
-                                            <option value="jasa" {{ old('item_type.'.$i) == 'jasa' ? 'selected' : '' }}>Jasa</option>
-                                            <option value="komponen" {{ old('item_type.'.$i) == 'komponen' ? 'selected' : '' }}>Komponen</option>
-                                            <option value="lainnya" {{ old('item_type.'.$i) == 'lainnya' ? 'selected' : '' }}>Lainnya</option>
+                                            <option value="jasa" {{ ($oldType[$i] ?? '') == 'jasa' ? 'selected' : '' }}>Jasa</option>
+                                            <option value="komponen" {{ ($oldType[$i] ?? '') == 'komponen' ? 'selected' : '' }}>Komponen</option>
+                                            <option value="lainnya" {{ ($oldType[$i] ?? '') == 'lainnya' ? 'selected' : '' }}>Lainnya</option>
                                         </select>
                                     </td>
 
@@ -366,22 +351,21 @@
                                                name="quantity[]"
                                                min="1"
                                                class="form-control form-control-sm jumlah estimate-input"
-                                               value="{{ old('quantity.'.$i, 1) }}"
+                                               value="{{ $oldQty[$i] ?? 1 }}"
                                                required>
                                     </td>
 
                                     <td>
-                                        <input type="number"
+                                        <input type="text"
+                                               inputmode="numeric"
                                                name="unit_price[]"
-                                               min="0"
                                                class="form-control form-control-sm harga estimate-input"
-                                               value="{{ old('unit_price.'.$i, 0) }}"
+                                               value="{{ number_format((int) ($oldPrice[$i] ?? 0), 0, ',', '.') }}"
                                                required>
+                                        <input type="hidden" name="unit_price_raw[]" class="harga-raw">
                                     </td>
 
-                                    <td class="subtotal text-end">
-                                        Rp 0
-                                    </td>
+                                    <td class="subtotal text-end">Rp 0</td>
 
                                     <td class="text-center">
                                         <button type="button"
@@ -390,10 +374,8 @@
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </td>
-
                                 </tr>
                             @endfor
-
                         </tbody>
                     </table>
                 </div>
@@ -412,33 +394,30 @@
                 </div>
 
                 <div class="row g-3 mb-4">
-
                     <div class="col-md-4">
                         <label class="estimate-label">Biaya Jasa</label>
-                        <input type="number"
+                        <input type="text"
+                               inputmode="numeric"
                                name="labor_cost"
                                id="labor_cost"
                                class="form-control estimate-input"
-                               min="0"
-                               value="{{ old('labor_cost', 0) }}"
+                               value="{{ number_format((int) old('labor_cost', 0), 0, ',', '.') }}"
                                required>
                     </div>
 
                     <div class="col-md-4">
                         <label class="estimate-label">Biaya Lainnya</label>
-                        <input type="number"
+                        <input type="text"
+                               inputmode="numeric"
                                name="other_cost"
                                id="other_cost"
                                class="form-control estimate-input"
-                               min="0"
-                               value="{{ old('other_cost', 0) }}"
+                               value="{{ number_format((int) old('other_cost', 0), 0, ',', '.') }}"
                                required>
                     </div>
 
                     <div class="col-md-4">
-                        <label class="estimate-label">
-                            Estimasi Waktu Pengerjaan
-                        </label>
+                        <label class="estimate-label">Estimasi Waktu Pengerjaan</label>
                         <input type="text"
                                name="estimated_duration"
                                class="form-control estimate-input"
@@ -447,7 +426,6 @@
                                maxlength="60"
                                required>
                     </div>
-
                 </div>
 
                 {{-- TOTAL --}}
@@ -470,7 +448,6 @@
 
                 {{-- TOMBOL --}}
                 <div class="d-flex justify-content-end gap-2 pt-3 border-top">
-
                     <a href="{{ route('estimasi-biaya.index') }}"
                        class="btn btn-light border btn-cancel">
                         <i class="bi bi-x-lg me-1"></i>
@@ -481,7 +458,6 @@
                         <i class="bi bi-check-lg me-1"></i>
                         Simpan Estimasi
                     </button>
-
                 </div>
 
             </form>
@@ -490,14 +466,26 @@
     </div>
 </div>
 
-{{-- JAVASCRIPT --}}
 <script>
-const rupiah = angka =>
-    'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+// Bersihkan angka dari titik/koma menjadi integer murni
+function parseRupiah(val) {
+    if (val === null || val === undefined) return 0;
+    const bersih = String(val).replace(/[^0-9]/g, '');
+    return parseInt(bersih, 10) || 0;
+}
 
-// Menampilkan informasi diagnosis.
+// Format angka ke format ribuan Indonesia
+function formatRupiahInput(val) {
+    const angka = parseRupiah(val);
+    return angka ? angka.toLocaleString('id-ID') : '0';
+}
+
+function rupiah(angka) {
+    const n = Number(angka || 0);
+    return 'Rp ' + n.toLocaleString('id-ID');
+}
+
 function tampilkanDiagnosis() {
-
     const select = document.getElementById('service_request_id');
     const option = select.options[select.selectedIndex];
 
@@ -508,35 +496,25 @@ function tampilkanDiagnosis() {
         return;
     }
 
-    document.getElementById('perangkat').value =
-        option.dataset.perangkat || '';
-
-    document.getElementById('diagnosis').value =
-        option.dataset.diagnosis || '';
-
-    document.getElementById('diagnosis_id').value =
-        option.dataset.diagnosisId || '';
+    document.getElementById('perangkat').value = option.dataset.perangkat || '';
+    document.getElementById('diagnosis').value = option.dataset.diagnosis || '';
+    document.getElementById('diagnosis_id').value = option.dataset.diagnosisId || '';
 }
 
-// Menghitung total biaya.
 function hitungTotal() {
-
     let totalItem = 0;
 
     document.querySelectorAll('#tabelRincian tbody tr').forEach(row => {
-
         const jumlah = Number(row.querySelector('.jumlah').value) || 0;
-        const harga = Number(row.querySelector('.harga').value) || 0;
-
+        const harga = parseRupiah(row.querySelector('.harga').value);
         const subtotal = jumlah * harga;
 
         row.querySelector('.subtotal').textContent = rupiah(subtotal);
-
         totalItem += subtotal;
     });
 
-    const jasa = Number(document.getElementById('labor_cost').value) || 0;
-    const lainnya = Number(document.getElementById('other_cost').value) || 0;
+    const jasa = parseRupiah(document.getElementById('labor_cost').value);
+    const lainnya = parseRupiah(document.getElementById('other_cost').value);
 
     document.getElementById('totalEstimasi').textContent =
         rupiah(totalItem + jasa + lainnya);
@@ -546,56 +524,35 @@ function hitungTotal() {
     });
 }
 
-// Menambah rincian biaya.
 function tambahBaris() {
-
     const tbody = document.querySelector('#tabelRincian tbody');
     const row = document.createElement('tr');
 
     row.innerHTML = `
         <td class="nomor text-center"></td>
-
         <td>
-            <input type="text"
-                   name="item_name[]"
-                   class="form-control form-control-sm estimate-input"
-                   required>
-
+            <input type="text" name="item_name[]" class="form-control form-control-sm estimate-input" required>
             <input type="hidden" name="item_notes[]" value="">
         </td>
-
         <td>
-            <select name="item_type[]"
-                    class="form-select form-select-sm estimate-input">
+            <select name="item_type[]" class="form-select form-select-sm estimate-input">
                 <option value="jasa">Jasa</option>
                 <option value="komponen">Komponen</option>
                 <option value="lainnya">Lainnya</option>
             </select>
         </td>
-
         <td>
-            <input type="number"
-                   name="quantity[]"
-                   min="1"
-                   value="1"
-                   class="form-control form-control-sm jumlah estimate-input"
-                   required>
+            <input type="number" name="quantity[]" min="1" value="1"
+                   class="form-control form-control-sm jumlah estimate-input" required>
         </td>
-
         <td>
-            <input type="number"
-                   name="unit_price[]"
-                   min="0"
-                   value="0"
-                   class="form-control form-control-sm harga estimate-input"
-                   required>
+            <input type="text" inputmode="numeric" name="unit_price[]" value="0"
+                   class="form-control form-control-sm harga estimate-input" required>
+            <input type="hidden" name="unit_price_raw[]" class="harga-raw">
         </td>
-
         <td class="subtotal text-end">Rp 0</td>
-
         <td class="text-center">
-            <button type="button"
-                    class="btn btn-sm btn-danger btn-delete"
+            <button type="button" class="btn btn-sm btn-danger btn-delete"
                     onclick="hapusBaris(this)">
                 <i class="bi bi-trash"></i>
             </button>
@@ -606,13 +563,10 @@ function tambahBaris() {
     hitungTotal();
 }
 
-// Menghapus rincian biaya.
 function hapusBaris(button) {
-
     const tbody = document.querySelector('#tabelRincian tbody');
 
     if (tbody.rows.length <= 1) {
-
         Swal.fire({
             title: 'Tidak dapat dihapus',
             text: 'Minimal harus ada satu rincian biaya.',
@@ -620,7 +574,6 @@ function hapusBaris(button) {
             confirmButtonColor: '#198754',
             borderRadius: '20px'
         });
-
         return;
     }
 
@@ -628,29 +581,26 @@ function hapusBaris(button) {
     hitungTotal();
 }
 
-// Perhitungan otomatis ketika nilai berubah.
+// Saat user mengetik pada input harga (rincian, labor, other)
 document.addEventListener('input', function(e) {
-
+    if (e.target.matches('.harga, #labor_cost, #other_cost')) {
+        e.target.value = formatRupiahInput(e.target.value);
+    }
     if (e.target.matches('.jumlah, .harga, #labor_cost, #other_cost')) {
         hitungTotal();
     }
-
 });
 
-// Ketika nomor servis berubah.
-document.getElementById('service_request_id')
-    .addEventListener('change', tampilkanDiagnosis);
+document.getElementById('service_request_id').addEventListener('change', tampilkanDiagnosis);
 
-// Konfirmasi sebelum menyimpan.
 document.addEventListener('DOMContentLoaded', function() {
-
     tampilkanDiagnosis();
     hitungTotal();
 
+    // Saat submit, pastikan semua input harga yang tampil diganti ke angka mentah (tanpa titik)
     const form = document.getElementById('formEstimasi');
 
     form.addEventListener('submit', function(event) {
-
         event.preventDefault();
 
         if (!form.checkValidity()) {
@@ -669,6 +619,11 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
+        // Bersihkan format harga sebelum submit
+        document.querySelectorAll('.harga, #labor_cost, #other_cost').forEach(input => {
+            input.value = parseRupiah(input.value);
+        });
+
         Swal.fire({
             title: 'Simpan Estimasi Biaya?',
             text: 'Pastikan nomor servis dan seluruh rincian biaya sudah benar.',
@@ -681,18 +636,13 @@ document.addEventListener('DOMContentLoaded', function() {
             borderRadius: '20px',
             backdrop: 'rgba(15, 23, 42, 0.35)'
         }).then((result) => {
-
             if (result.isConfirmed) {
                 HTMLFormElement.prototype.submit.call(form);
             }
-
         });
-
     });
-
 });
 
-// Notifikasi berhasil jika halaman menerima session status.
 @if(session('status'))
 document.addEventListener('DOMContentLoaded', function() {
     Swal.fire({

@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('content')
@@ -186,6 +185,23 @@
         transform: translateY(-1px);
     }
 
+    .btn-delete {
+        border: 1px solid #fca5a5;
+        background: #fff5f5;
+        color: #b91c1c;
+        padding: 10px 18px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 13px;
+        transition: .2s;
+        cursor: pointer;
+    }
+
+    .btn-delete:hover {
+        background: #fee2e2;
+        color: #7f1d1d;
+    }
+
     .breadcrumb-custom {
         font-size: 12px;
         color: #9ca3af;
@@ -209,6 +225,13 @@
 
         .notification-footer {
             padding: 18px 20px;
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .notification-footer > * {
+            width: 100%;
+            text-align: center;
         }
 
         .information-grid {
@@ -225,9 +248,9 @@
 
     <div class="breadcrumb-custom">
         <i class="fas fa-home me-1"></i>
-        Dashboard
+        <a href="{{ route('dashboard.pelanggan') }}" class="text-decoration-none text-muted">Dashboard</a>
         <i class="fas fa-chevron-right mx-2"></i>
-        Notifikasi Servis
+        <a href="{{ route('notifikasi.index') }}" class="text-decoration-none text-muted">Notifikasi Servis</a>
         <i class="fas fa-chevron-right mx-2"></i>
         <span>Detail Notifikasi</span>
     </div>
@@ -302,7 +325,7 @@
                     <div class="information-value">
                         <span class="status-badge">
                             <i class="fas fa-circle-check"></i>
-                            {{ $item->request_status ?? '-' }}
+                            {{ ucwords(str_replace('_', ' ', $item->request_status ?? '-')) }}
                         </span>
                     </div>
                 </div>
@@ -363,13 +386,25 @@
                 Kembali ke Notifikasi
             </a>
 
-            @if($item->service_request_id)
-                <a href="{{ url('/riwayat-servis') }}"
-                   class="btn-service">
-                    <i class="fas fa-history me-2"></i>
-                    Lihat Riwayat Servis
-                </a>
-            @endif
+            <div class="d-flex gap-2 flex-wrap ms-auto">
+                @if($item->service_request_id)
+                    <a href="{{ route('pemantauan.status.detail', $item->service_request_id) }}"
+                       class="btn-service">
+                        <i class="fas fa-search me-2"></i>
+                        Lihat Status Servis
+                    </a>
+                @endif
+
+                <form action="{{ route('notifikasi.destroy', $item->id) }}" method="POST"
+                      onsubmit="return confirm('Hapus notifikasi ini?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn-delete">
+                        <i class="fas fa-trash me-2"></i>
+                        Hapus Notifikasi
+                    </button>
+                </form>
+            </div>
 
         </div>
 

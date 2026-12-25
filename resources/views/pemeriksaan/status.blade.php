@@ -29,18 +29,9 @@
     }
 
     @keyframes masukHalaman {
-        from {
-            opacity: 0;
-            transform: translateY(10px);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0); }
     }
-
-    /* HEADER */
 
     .halaman-status .header-status {
         position: relative;
@@ -65,8 +56,6 @@
         font-size: 14px;
         line-height: 1.65;
     }
-
-    /* CARD */
 
     .halaman-status .card {
         overflow: hidden;
@@ -104,8 +93,6 @@
         color: #fff;
         box-shadow: 0 5px 12px rgba(20,128,74,.28);
     }
-
-    /* FORM */
 
     .halaman-status .form-label {
         margin-bottom: 8px;
@@ -156,8 +143,6 @@
         font-weight: 600;
     }
 
-    /* TOMBOL */
-
     .halaman-status .btn {
         min-height: 46px;
         padding: 10px 20px;
@@ -184,8 +169,6 @@
         background: #fff;
         color: #4d5d53;
     }
-
-    /* TABEL */
 
     .halaman-status .table {
         margin-bottom: 0;
@@ -219,8 +202,6 @@
         overflow-wrap: anywhere;
     }
 
-    /* BADGE STATUS */
-
     .halaman-status .badge {
         display: inline-flex;
         align-items: center;
@@ -252,7 +233,16 @@
         color: #55636b !important;
     }
 
-    /* RESPONSIVE */
+    /* MAP READ-ONLY */
+    .halaman-status .map-container {
+        width: 100%;
+        height: 300px;
+        border-radius: 14px;
+        border: 1px solid var(--garis);
+        overflow: hidden;
+        background: #e5e3df;
+        margin-bottom: 10px;
+    }
 
     @media (max-width: 768px) {
         .halaman-status .header-status {
@@ -270,6 +260,10 @@
 
         .halaman-status .card-header {
             padding: 14px 16px !important;
+        }
+
+        .halaman-status .map-container {
+            height: 240px;
         }
     }
 
@@ -298,10 +292,7 @@
     {{-- HEADER --}}
     <div class="header-status mb-4">
         <h4>Perubahan Status Pengajuan Servis</h4>
-
-        <small>
-            Pilih pengajuan servis untuk melihat detail dan memperbarui statusnya.
-        </small>
+        <small>Pilih pengajuan servis untuk melihat detail dan memperbarui statusnya.</small>
     </div>
 
     {{-- PESAN VALIDASI --}}
@@ -311,83 +302,45 @@
                 <i class="bi bi-exclamation-triangle me-2"></i>
                 Gagal menyimpan perubahan!
             </strong>
-
             <ul class="mb-0 mt-2">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
             </ul>
-
-            <button type="button"
-                class="btn-close"
-                data-bs-dismiss="alert">
-            </button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
 
     {{-- PILIH PENGAJUAN --}}
     <div class="card mb-4">
-
         <div class="card-header">
             <i class="bi bi-search"></i>
             Pilih Pengajuan Servis
         </div>
-
         <div class="card-body">
-
-            <form method="GET"
-                action="{{ route('pemeriksaan.perubahanStatus') }}">
-
+            <form method="GET" action="{{ route('pemeriksaan.perubahanStatus') }}">
                 <div class="row align-items-end g-3">
-
                     <div class="col-md-9">
-
-                        <label class="form-label">
-                            Nomor Pengajuan
-                        </label>
-
-                        <select name="pengajuan_id"
-                            class="form-select"
-                            required>
-
-                            <option value="">
-                                -- Pilih Nomor Pengajuan --
-                            </option>
-
+                        <label class="form-label">Nomor Pengajuan</label>
+                        <select name="pengajuan_id" class="form-select" required>
+                            <option value="">-- Pilih Nomor Pengajuan --</option>
                             @foreach ($pengajuanList as $item)
-
                                 <option value="{{ $item->id }}"
                                     @selected(
                                         old('pengajuan_id', request('pengajuan_id', isset($pengajuan) ? $pengajuan->id : '')) == $item->id
                                     )>
-
-                                    {{ $item->request_code }}
-                                    - {{ $item->nama_pelanggan ?? 'Pelanggan' }}
-
+                                    {{ $item->request_code }} - {{ $item->nama_pelanggan ?? 'Pelanggan' }}
                                 </option>
-
                             @endforeach
-
                         </select>
-
                     </div>
-
                     <div class="col-md-3">
-
-                        <button type="submit"
-                            class="btn btn-success w-100">
-
-                            <i class="bi bi-search me-1"></i>
-                            Tampilkan
-
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-search me-1"></i> Tampilkan
                         </button>
-
                     </div>
-
                 </div>
-
             </form>
-
         </div>
     </div>
 
@@ -396,25 +349,20 @@
 
         <div class="row g-3">
 
-            {{-- DETAIL PENGAJUAN --}}
+            {{-- DETAIL PENGAJUAN + PETA READ-ONLY --}}
             <div class="col-lg-6">
-
                 <div class="card h-100">
-
                     <div class="card-header">
                         <i class="bi bi-clipboard-data"></i>
                         Detail Pengajuan
                     </div>
-
                     <div class="card-body">
 
                         <table class="table table-sm align-middle">
-
                             <tr>
                                 <th width="40%">No. Pengajuan</th>
                                 <td>{{ $pengajuan->request_code }}</td>
                             </tr>
-
                             <tr>
                                 <th>Tanggal Pengajuan</th>
                                 <td>
@@ -423,31 +371,24 @@
                                         : '-' }}
                                 </td>
                             </tr>
-
                             <tr>
                                 <th>Nama Pelanggan</th>
                                 <td>{{ $pengajuan->nama_pelanggan ?? '-' }}</td>
                             </tr>
-
                             <tr>
                                 <th>Perangkat</th>
                                 <td>{{ $pengajuan->device_category ?? '-' }}</td>
                             </tr>
-
                             <tr>
                                 <th>Merek / Model</th>
                                 <td>
-                                    {{ $pengajuan->device_brand ?? '-' }}
-                                    /
-                                    {{ $pengajuan->device_model ?? '-' }}
+                                    {{ $pengajuan->device_brand ?? '-' }} / {{ $pengajuan->device_model ?? '-' }}
                                 </td>
                             </tr>
-
                             <tr>
                                 <th>Keluhan</th>
                                 <td>{{ $pengajuan->customer_complaint ?? '-' }}</td>
                             </tr>
-
                             <tr>
                                 <th>Metode Penyerahan</th>
                                 <td>
@@ -456,7 +397,6 @@
                                         : '-' }}
                                 </td>
                             </tr>
-
                             <tr>
                                 <th>Status Saat Ini</th>
                                 <td>
@@ -465,58 +405,71 @@
                                     </span>
                                 </td>
                             </tr>
-
                         </table>
+
+                        {{-- PETA READ-ONLY JIKA JEMPUT PERANGKAT --}}
+                        @if($pengajuan->request_method === 'jemput_perangkat')
+                            <hr>
+                            <h6 class="fw-bold text-success mb-3">
+                                <i class="bi bi-geo-alt me-1"></i>
+                                Lokasi Penjemputan Pelanggan
+                            </h6>
+
+                            <div class="mb-3">
+                                <div class="text-muted small mb-1">Alamat Penjemputan (Otomatis dari Peta)</div>
+                                <div class="fw-semibold">
+                                    {{ $pickup->address ?? '-' }}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="text-muted small mb-1">Detail Alamat Tambahan / Patokan</div>
+                                <div class="fw-semibold">
+                                    {{ $pickup->patokan ?? '-' }}
+                                </div>
+                            </div>
+
+                            @if($pickup && $pickup->latitude && $pickup->longitude)
+                                <div id="readonlyStatusMap" class="map-container"></div>
+                                <small class="text-muted">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Peta hanya dapat digeser/di-zoom. Titik penjemputan bersifat tetap.
+                                </small>
+                            @else
+                                <div class="alert alert-warning mb-0">
+                                    Koordinat lokasi penjemputan tidak tersedia.
+                                </div>
+                            @endif
+                        @endif
 
                     </div>
                 </div>
-
             </div>
 
             {{-- FORM PERUBAHAN STATUS --}}
             <div class="col-lg-6">
-
                 <div class="card">
-
                     <div class="card-header">
                         <i class="bi bi-arrow-repeat"></i>
                         Form Perubahan Status
                     </div>
-
                     <div class="card-body">
-
                         <form id="formPerubahanStatus"
-                            method="POST"
-                            action="{{ route('pemeriksaan.simpanPerubahanStatus') }}">
-
+                              method="POST"
+                              action="{{ route('pemeriksaan.simpanPerubahanStatus') }}">
                             @csrf
+                            <input type="hidden" name="pengajuan_id" value="{{ old('pengajuan_id', $pengajuan->id) }}">
 
-                            {{-- ID PENGAJUAN --}}
-                            <input type="hidden"
-                                name="pengajuan_id"
-                                value="{{ old('pengajuan_id', $pengajuan->id) }}">
-
-                            {{-- STATUS SAAT INI --}}
                             <div class="mb-3">
-
-                                <label class="form-label">
-                                    Status Saat Ini
-                                </label>
-
+                                <label class="form-label">Status Saat Ini</label>
                                 <input type="text"
-                                    class="form-control"
-                                    value="{{ ucwords(str_replace('_', ' ', $pengajuan->request_status)) }}"
-                                    readonly>
-
+                                       class="form-control"
+                                       value="{{ ucwords(str_replace('_', ' ', $pengajuan->request_status)) }}"
+                                       readonly>
                             </div>
 
-                            {{-- STATUS BARU --}}
                             <div class="mb-3">
-
-                                <label class="form-label">
-                                    Status Baru
-                                </label>
-
+                                <label class="form-label">Status Baru</label>
                                 @php
                                     $daftarStatus = [
                                         'diterima' => 'Diterima',
@@ -536,105 +489,57 @@
                                 @endphp
 
                                 <select name="status_baru"
-                                    class="form-select @error('status_baru') is-invalid @enderror"
-                                    required>
-
-                                    <option value="">
-                                        -- Pilih Status Baru --
-                                    </option>
-
+                                        class="form-select @error('status_baru') is-invalid @enderror"
+                                        required>
+                                    <option value="">-- Pilih Status Baru --</option>
                                     @foreach ($daftarStatus as $value => $label)
-
-                                        <option value="{{ $value }}"
-                                            @selected(old('status_baru') == $value)>
-
+                                        <option value="{{ $value }}" @selected(old('status_baru') == $value)>
                                             {{ $label }}
-
                                         </option>
-
                                     @endforeach
-
                                 </select>
-
                                 @error('status_baru')
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
+                                    <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
-                            {{-- CATATAN --}}
                             <div class="mb-4">
-
-                                <label class="form-label">
-                                    Catatan Perubahan (Opsional)
-                                </label>
-
+                                <label class="form-label">Catatan Perubahan (Opsional)</label>
                                 <textarea name="catatan"
-                                    class="form-control @error('catatan') is-invalid @enderror"
-                                    rows="4"
-                                    placeholder="Masukkan alasan atau keterangan perubahan status...">{{ old('catatan') }}</textarea>
-
+                                          class="form-control @error('catatan') is-invalid @enderror"
+                                          rows="4"
+                                          placeholder="Masukkan alasan atau keterangan perubahan status...">{{ old('catatan') }}</textarea>
                                 @error('catatan')
-                                    <div class="invalid-feedback">
-                                        {{ $message }}
-                                    </div>
+                                    <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
-
                             </div>
 
-                            {{-- TOMBOL --}}
                             <div class="d-flex justify-content-between gap-2">
-
                                 <a href="{{ route('pemeriksaan.perubahanStatus') }}"
-                                    class="btn btn-outline-secondary">
-
-                                    <i class="bi bi-x-lg me-1"></i>
-                                    Batal
-
+                                   class="btn btn-outline-secondary">
+                                    <i class="bi bi-x-lg me-1"></i> Batal
                                 </a>
-
-                                <button type="submit"
-                                    class="btn btn-success"
-                                    id="btnSimpan">
-
-                                    <i class="bi bi-save me-1"></i>
-                                    Simpan Perubahan
-
+                                <button type="submit" class="btn btn-success" id="btnSimpan">
+                                    <i class="bi bi-save me-1"></i> Simpan Perubahan
                                 </button>
-
                             </div>
-
                         </form>
-
                     </div>
                 </div>
-
             </div>
 
         </div>
 
     @else
 
-        {{-- KONDISI BELUM MEMILIH PENGAJUAN --}}
         <div class="card">
-
             <div class="card-body text-center py-5">
-
-                <i class="bi bi-clipboard2-search text-secondary"
-                    style="font-size: 50px;">
-                </i>
-
-                <h5 class="fw-bold mt-3">
-                    Belum Ada Pengajuan Dipilih
-                </h5>
-
+                <i class="bi bi-clipboard2-search text-secondary" style="font-size: 50px;"></i>
+                <h5 class="fw-bold mt-3">Belum Ada Pengajuan Dipilih</h5>
                 <p class="text-muted mb-0">
                     Silakan pilih nomor pengajuan terlebih dahulu untuk melihat detail
                     dan melakukan perubahan status.
                 </p>
-
             </div>
         </div>
 
@@ -645,27 +550,20 @@
 {{-- KONFIRMASI SIMPAN --}}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-
     const form = document.getElementById('formPerubahanStatus');
     const btnSimpan = document.getElementById('btnSimpan');
 
-    if (!form) {
-        return;
-    }
+    if (!form) return;
 
     form.addEventListener('submit', function (event) {
-
         event.preventDefault();
 
-        // Cek validasi HTML
         if (!form.checkValidity()) {
             form.reportValidity();
             return;
         }
 
-        // Konfirmasi SweetAlert2
         if (typeof Swal !== 'undefined') {
-
             Swal.fire({
                 title: 'Simpan Perubahan Status?',
                 text: 'Pastikan status pengajuan yang dipilih sudah benar.',
@@ -677,38 +575,65 @@ document.addEventListener('DOMContentLoaded', function () {
                 cancelButtonColor: '#6c757d',
                 reverseButtons: true
             }).then((result) => {
-
                 if (result.isConfirmed) {
-
                     btnSimpan.disabled = true;
-
                     btnSimpan.innerHTML =
-                        '<span class="spinner-border spinner-border-sm me-2"></span>' +
-                        'Menyimpan...';
-
+                        '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
                     HTMLFormElement.prototype.submit.call(form);
-
                 }
-
             });
-
         } else {
-
             if (confirm('Apakah kamu yakin ingin menyimpan perubahan status?')) {
-
                 btnSimpan.disabled = true;
-
                 btnSimpan.innerHTML = 'Menyimpan...';
-
                 HTMLFormElement.prototype.submit.call(form);
-
             }
-
         }
-
     });
-
 });
 </script>
+
+{{-- PETA READ-ONLY --}}
+@if($pengajuan && $pengajuan->request_method === 'jemput_perangkat' && $pickup && $pickup->latitude && $pickup->longitude)
+<script>
+window.__readonlyStatusCoords = {
+    lat: {{ (float) $pickup->latitude }},
+    lng: {{ (float) $pickup->longitude }}
+};
+
+window.initGoogleMapsReadonly = async function () {
+    const mapDiv = document.getElementById('readonlyStatusMap');
+    if (!mapDiv || typeof google === 'undefined' || !google.maps) return;
+
+    try {
+        const { Map } = await google.maps.importLibrary('maps');
+        const { Marker } = await google.maps.importLibrary('marker');
+
+        const map = new Map(mapDiv, {
+            center: window.__readonlyStatusCoords,
+            zoom: 16,
+            mapTypeId: 'roadmap',
+            mapTypeControl: true,
+            streetViewControl: true,
+            fullscreenControl: true,
+            zoomControl: true,
+            gestureHandling: 'greedy',
+            clickableIcons: false
+        });
+
+        new Marker({
+            position: window.__readonlyStatusCoords,
+            map: map,
+            title: 'Lokasi Penjemputan Pelanggan'
+        });
+    } catch (err) {
+        console.error('Readonly status map init error:', err);
+    }
+};
+</script>
+<script async defer
+    src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google_maps.api_key') }}&libraries=maps,marker&loading=async&v=weekly&callback=initGoogleMapsReadonly">
+</script>
+@endif
 
 @endsection

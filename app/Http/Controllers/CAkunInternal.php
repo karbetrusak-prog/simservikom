@@ -18,7 +18,6 @@ class CAkunInternal extends Controller
         'pemilik_toko'
     ];
 
-
     // ==========================================
     // S2-7-a: MENAMPILKAN DAFTAR AKUN INTERNAL
     // ==========================================
@@ -33,7 +32,6 @@ class CAkunInternal extends Controller
         return view('akun-internal.index', compact('akun'));
     }
 
-
     // ==========================================
     // FORM TAMBAH AKUN
     // ==========================================
@@ -46,7 +44,6 @@ class CAkunInternal extends Controller
             'roles' => $this->roles
         ]);
     }
-
 
     // ==========================================
     // PROSES TAMBAH AKUN
@@ -67,10 +64,14 @@ class CAkunInternal extends Controller
 
             'password' => 'required|string|min:8',
 
-            'status_akun' => [
+            // Di database kolomnya is_active (tinyint 1/0)
+            'is_active' => [
                 'required',
-                Rule::in(['aktif', 'tidak_aktif'])
+                'in:0,1'
             ],
+        ], [
+            'is_active.required' => 'Status akun wajib dipilih.',
+            'is_active.in' => 'Status akun tidak valid.',
         ]);
 
         DB::table('users')->insert([
@@ -80,7 +81,7 @@ class CAkunInternal extends Controller
             'whatsapp' => $validated['whatsapp'],
             'password' => Hash::make($validated['password']),
             'level' => $validated['level'],
-            'status_akun' => $validated['status_akun'],
+            'is_active' => (int) $validated['is_active'],
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -90,12 +91,11 @@ class CAkunInternal extends Controller
             ->with('success', 'Akun internal berhasil ditambahkan.');
     }
 
-
     // ==========================================
     // FORM EDIT AKUN
     // ==========================================
 
-  public function edit(int $id)
+    public function edit(int $id)
     {
         $akun = DB::table('users')
             ->whereIn('level', $this->roles)
@@ -111,11 +111,11 @@ class CAkunInternal extends Controller
         ]);
     }
 
-
     // ==========================================
     // PROSES UPDATE AKUN
     // ==========================================
-public function update(Request $request, int $id)
+
+    public function update(Request $request, int $id)
     {
         $akun = DB::table('users')
             ->whereIn('level', $this->roles)
@@ -148,12 +148,15 @@ public function update(Request $request, int $id)
                 Rule::in($this->roles)
             ],
 
-            'status_akun' => [
+            'is_active' => [
                 'required',
-                Rule::in(['aktif', 'tidak_aktif'])
+                'in:0,1'
             ],
 
             'password' => 'nullable|string|min:8',
+        ], [
+            'is_active.required' => 'Status akun wajib dipilih.',
+            'is_active.in' => 'Status akun tidak valid.',
         ]);
 
         $dataUpdate = [
@@ -162,15 +165,12 @@ public function update(Request $request, int $id)
             'email' => $validated['email'],
             'whatsapp' => $validated['whatsapp'],
             'level' => $validated['level'],
-            'status_akun' => $validated['status_akun'],
+            'is_active' => (int) $validated['is_active'],
             'updated_at' => now(),
         ];
 
-        // Password hanya diubah jika diisi
         if (!empty($validated['password'])) {
-            $dataUpdate['password'] = Hash::make(
-                $validated['password']
-            );
+            $dataUpdate['password'] = Hash::make($validated['password']);
         }
 
         DB::table('users')
@@ -182,11 +182,11 @@ public function update(Request $request, int $id)
             ->with('success', 'Data akun berhasil diperbarui.');
     }
 
-
     // ==========================================
     // HAPUS AKUN INTERNAL
     // ==========================================
-public function destroy(int $id)
+
+    public function destroy(int $id)
     {
         $akun = DB::table('users')
             ->whereIn('level', $this->roles)
@@ -197,12 +197,11 @@ public function destroy(int $id)
 
         // Tidak boleh menghapus akun sendiri
         if ((int) $akun->id === (int) Auth::id()) {
-        return back()->with(
-            'error',
-            'Anda tidak dapat menghapus akun sendiri.'
-        );
-    }
-        
+            return back()->with(
+                'error',
+                'Anda tidak dapat menghapus akun sendiri.'
+            );
+        }
 
         DB::table('users')
             ->where('id', $id)
@@ -213,4 +212,3 @@ public function destroy(int $id)
             ->with('success', 'Akun berhasil dihapus.');
     }
 }
-

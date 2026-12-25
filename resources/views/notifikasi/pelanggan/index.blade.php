@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('content')
@@ -62,17 +61,29 @@
         border-radius: 8px;
     }
     .btn-green:hover { background: #045522; color: white; }
+    .btn-delete-item {
+        border: 1px solid #fca5a5;
+        background: #fff5f5;
+        color: #b91c1c;
+        border-radius: 8px;
+        font-size: 12px;
+    }
+    .btn-delete-item:hover {
+        background: #fee2e2;
+        color: #7f1d1d;
+    }
 </style>
 
-<div class="container-fluid notif-customer">
+<div class="container-fluid notif-customer py-3">
     <div class="mb-3">
         <small class="text-muted">
             <i class="fas fa-home"></i>
-            Dashboard &nbsp;›&nbsp; Notifikasi Servis
+            <a href="{{ route('dashboard.pelanggan') }}" class="text-decoration-none text-muted">Dashboard</a>
+            &nbsp;›&nbsp; Notifikasi Servis
         </small>
     </div>
 
-    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4 gap-2">
         <div>
             <h3 class="notif-title">
                 <i class="fas fa-bell me-2"></i>
@@ -83,10 +94,21 @@
             </p>
         </div>
 
-        <div class="mt-2">
+        <div class="d-flex align-items-center gap-2">
             <span class="badge-unread">
                 {{ $jumlahBelumDibaca ?? 0 }} Belum Dibaca
             </span>
+
+            @if($notifikasi->count() > 0)
+                <form action="{{ route('notifikasi.destroy-all') }}" method="POST"
+                      onsubmit="return confirm('Hapus semua notifikasi Anda?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="fas fa-trash me-1"></i> Hapus Semua
+                    </button>
+                </form>
+            @endif
         </div>
     </div>
 
@@ -105,6 +127,29 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
+
+    {{-- FORM PENCARIAN --}}
+    <div class="notif-card p-3 mb-3">
+        <form method="GET" action="{{ route('notifikasi.index') }}" class="row g-2 align-items-center">
+            <div class="col-md-8">
+                <input type="text"
+                       name="keyword"
+                       class="form-control"
+                       value="{{ request('keyword') }}"
+                       placeholder="Cari judul, pesan, atau nomor servis...">
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-green flex-grow-1">
+                    <i class="fas fa-search me-1"></i> Cari
+                </button>
+                @if(request('keyword'))
+                    <a href="{{ route('notifikasi.index') }}" class="btn btn-outline-secondary">
+                        Reset
+                    </a>
+                @endif
+            </div>
+        </form>
+    </div>
 
     <div class="notif-card p-3 p-md-4">
         @forelse($notifikasi as $item)
@@ -131,19 +176,30 @@
                             {{ $item->message }}
                         </p>
 
-                        <div class="d-flex justify-content-between align-items-center flex-wrap">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <small class="text-muted">
                                 <i class="far fa-clock me-1"></i>
-                              {{ $item->created_at
-                                ? \Carbon\Carbon::parse($item->created_at)->format('d/m/Y H:i')
-                                : '-' }}
+                                {{ $item->created_at
+                                    ? \Carbon\Carbon::parse($item->created_at)->format('d/m/Y H:i')
+                                    : '-' }}
                             </small>
 
-                            <a href="{{ route('notifikasi.detail', $item->id) }}"
-                               class="btn btn-green btn-sm mt-2">
-                                <i class="fas fa-eye me-1"></i>
-                                Lihat Detail
-                            </a>
+                            <div class="d-flex gap-2 mt-2 mt-md-0">
+                                <a href="{{ route('notifikasi.detail', $item->id) }}"
+                                   class="btn btn-green btn-sm">
+                                    <i class="fas fa-eye me-1"></i>
+                                    Lihat Detail
+                                </a>
+
+                                <form action="{{ route('notifikasi.destroy', $item->id) }}" method="POST"
+                                      onsubmit="return confirm('Hapus notifikasi ini?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-delete-item">
+                                        <i class="fas fa-trash me-1"></i> Hapus
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>

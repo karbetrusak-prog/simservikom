@@ -336,36 +336,125 @@ class CNotifikasiServisController extends Controller
     */
 
     public function detail($id)
-{
-    $item = DB::table('notifications as n')
-        ->leftJoin('service_requests as sr', 'n.service_request_id', '=', 'sr.id')
-        ->where('n.id', $id)
-        ->where('n.user_id', Auth::id())
-        ->select(
-            'n.*',
-            'sr.request_code',
-            'sr.request_status'
-        )
-        ->first();
+    {
+        $item = DB::table('notifications as n')
+            ->leftJoin('service_requests as sr', 'n.service_request_id', '=', 'sr.id')
+            ->where('n.id', $id)
+            ->where('n.user_id', Auth::id())
+            ->select(
+                'n.*',
+                'sr.request_code',
+                'sr.request_status'
+            )
+            ->first();
 
-    if (!$item) {
-        return redirect()
-            ->route('notifikasi.index')
-            ->with('gagal', 'Notifikasi tidak ditemukan.');
+        if (!$item) {
+            return redirect()
+                ->route('notifikasi.index')
+                ->with('gagal', 'Notifikasi tidak ditemukan.');
+        }
+
+        if (!$item->read_at) {
+            DB::table('notifications')
+                ->where('id', $id)
+                ->where('user_id', Auth::id())
+                ->update([
+                    'read_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+            $item->read_at = now();
+        }
+
+        return view('notifikasi.pelanggan.detail', compact('item'));
     }
 
-    if (!$item->read_at) {
+    /*
+    |--------------------------------------------------------------------------
+    | API JSON UNTUK DROPDOWN LONCENG DI NAVBAR
+    |--------------------------------------------------------------------------
+    */
+
+    public function dropdown()
+    {
+        if (!Auth::check()) {
+            return response()->json(['unread' => 0, 'items' => []]);
+        }
+
+        $userId = Auth::id();
+
+        $items = DB::table('notifications as n')
+            ->leftJoin('service_requests as sr', 'n.service_request_id', '=', 'sr.id')
+            ->where('n.user_id', $userId)
+            ->orderByDesc('n.created_at')
+            ->limit(7)
+            ->select(
+                'n.id',
+                'n.title',
+                'n.message',
+                'n.notification_type',
+                'n.read_at',
+                'n.created_at',
+                'sr.request_code'
+            )
+            ->get();
+
+        $unread = DB::table('notifications')
+            ->where('user_id', $userId)
+            ->whereNull('read_at')
+            ->count();
+
+        return response()->json([
+            'unread' => $unread,
+            'items'  => $items->map(function ($n) {
+                return [
+                    'id'      => $n->id,
+                    'title'   => $n->title,
+                    'message' => $n->message,
+                    'is_read' => !is_null($n->read_at),
+                    'time'    => \Carbon\Carbon::parse($n->created_at)->diffForHumans(),
+                    'url'     => route('notifikasi.detail', $n->id),
+                ];
+            }),
+        ]);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | HAPUS SATU NOTIFIKASI PELANGGAN
+    |--------------------------------------------------------------------------
+    */
+
+    public function destroy($id)
+    {
+        $this->cekLevel(['pelanggan']);
+
         DB::table('notifications')
             ->where('id', $id)
             ->where('user_id', Auth::id())
-            ->update([
-                'read_at' => now(),
-                'updated_at' => now(),
-            ]);
+            ->delete();
 
-        $item->read_at = now();
+        return redirect()
+            ->route('notifikasi.index')
+            ->with('berhasil', 'Notifikasi berhasil dihapus.');
     }
 
-    return view('notifikasi.pelanggan.detail', compact('item'));
-}
+    /*
+    |--------------------------------------------------------------------------
+    | HAPUS SEMUA NOTIFIKASI PELANGGAN
+    |--------------------------------------------------------------------------
+    */
+
+    public function destroyAll()
+    {
+        $this->cekLevel(['pelanggan']);
+
+        DB::table('notifications')
+            ->where('user_id', Auth::id())
+            ->delete();
+
+        return redirect()
+            ->route('notifikasi.index')
+            ->with('berhasil', 'Semua notifikasi berhasil dihapus.');
+    }
 }

@@ -30,7 +30,6 @@
         'printer' => 'Printer'
     ];
 
-    // Notifikasi yang akan ditampilkan lewat SweetAlert2
     $notif = null;
 
     if (session('success')) {
@@ -44,10 +43,6 @@
 
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
-    /* ================================
-       TOKEN WARNA & PENGATURAN UTAMA
-    ================================= */
 
     .pengajuan-wrapper {
         --hijau: #14804a;
@@ -79,10 +74,6 @@
         from { opacity: 0; transform: translateY(10px); }
         to   { opacity: 1; transform: translateY(0); }
     }
-
-    /* ================================
-       HEADER
-    ================================= */
 
     .pengajuan-header {
         position: relative;
@@ -127,10 +118,6 @@
         font-size: clamp(12.5px, 2.6vw, 14px);
         line-height: 1.65;
     }
-
-    /* ================================
-       STEPPER
-    ================================= */
 
     .stepper {
         --sp: 14px;
@@ -217,10 +204,6 @@
     .step-item.active .step-label { color: var(--tinta); font-weight: 700; }
     .step-item.completed .step-label { color: var(--hijau); font-weight: 600; }
 
-    /* ================================
-       KARTU FORM
-    ================================= */
-
     .form-card {
         overflow: hidden;
         border: 1px solid var(--garis);
@@ -260,10 +243,6 @@
     .form-card .card-body {
         padding: clamp(18px, 4vw, 30px) clamp(15px, 3.5vw, 28px);
     }
-
-    /* ================================
-       INPUT
-    ================================= */
 
     .form-label {
         display: inline-block;
@@ -313,10 +292,6 @@
         font-weight: 600;
         vertical-align: middle;
     }
-
-    /* ================================
-       KELENGKAPAN & METODE PENYERAHAN
-    ================================= */
 
     .equipment-option {
         display: flex;
@@ -395,10 +370,6 @@
         line-height: 1.5;
     }
 
-    /* ================================
-       JUDUL BAGIAN
-    ================================= */
-
     .section-title {
         display: flex;
         align-items: center;
@@ -435,10 +406,6 @@
         font-size: 14px;
     }
 
-    /* ================================
-       RINGKASAN
-    ================================= */
-
     .summary-item {
         height: 100%;
         margin-bottom: 12px;
@@ -463,10 +430,6 @@
         white-space: pre-line;
     }
 
-    /* ================================
-       PENJEMPUTAN
-    ================================= */
-
     .pickup-section {
         display: none;
         margin-top: 18px;
@@ -480,9 +443,55 @@
     .pickup-section.show { display: block; animation: fadeIn .3s ease; }
     .pickup-section .section-title { font-size: 15px; }
 
-    /* ================================
-       ALERT INFO (KONFIRMASI LANGKAH 4)
-    ================================= */
+    .map-container {
+        width: 100%;
+        height: 380px;
+        border-radius: 14px;
+        border: 1px solid var(--garis);
+        background: #e5e3df;
+        margin-bottom: 8px;
+        position: relative;
+        overflow: hidden;
+        cursor: crosshair;
+        touch-action: manipulation;
+    }
+
+    .map-search-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 10px;
+        align-items: center;
+    }
+
+    #pacContainer {
+        flex: 1;
+        width: 100%;
+    }
+    #pacContainer place-autocomplete-element,
+    #pacContainer .place-autocomplete-element {
+        width: 100%;
+        display: block;
+        --gmp-input-border-radius: 12px;
+        --gmp-input-height: 46px;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    .map-accuracy-box {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 12px;
+        color: #14532d;
+        margin-bottom: 12px;
+    }
+    .map-accuracy-box strong { color: #065f46; }
+    .map-coords-info {
+        font-size: 11.5px;
+        color: #6b7280;
+        margin-top: -4px;
+        margin-bottom: 12px;
+    }
 
     .alert {
         padding: 15px 18px;
@@ -493,10 +502,6 @@
     }
 
     .alert-warning { border-color: #f1dfaa; background: #fff8e4; color: #7a5a06; }
-
-    /* ================================
-       TOMBOL
-    ================================= */
 
     .btn {
         min-height: 44px;
@@ -522,16 +527,12 @@
         box-shadow: 0 8px 20px rgba(20,128,74,.32);
     }
 
-    .btn-success .bi-arrow-right { display: inline-block; transition: transform .2s ease; }
-    .btn-success:hover .bi-arrow-right { transform: translateX(3px); }
-
     .btn-outline-secondary { border: 1.5px solid #d3ddd7; background: #fff; color: #4d5d53; }
     .btn-outline-secondary:hover { border-color: #a9bbb0; background: var(--kertas); color: var(--tinta); }
 
     .btn:focus-visible { outline: 3px solid rgba(20,128,74,.35); outline-offset: 2px; }
     .btn:active { transform: scale(.98); }
 
-    /* baris tombol aksi */
     .aksi {
         display: flex;
         align-items: center;
@@ -542,10 +543,6 @@
 
     .aksi.aksi-end { justify-content: flex-end; }
 
-    /* ================================
-       SWEETALERT2 (SESUAI TEMA)
-    ================================= */
-
     .swal2-popup {
         width: min(92vw, 430px);
         padding: 26px 22px 22px;
@@ -555,11 +552,8 @@
     }
 
     .swal2-title { color: #14241b; font-size: clamp(17px, 4.5vw, 20px); font-weight: 800; }
-
     .swal2-html-container { color: #66756c; font-size: 14px; line-height: 1.65; }
-
     .swal2-styled { min-height: 44px; border-radius: 12px !important; font-size: 13.5px !important; font-weight: 700 !important; }
-
     .swal2-styled:focus { box-shadow: 0 0 0 4px rgba(20,128,74,.25) !important; }
 
     .swal-daftar-error {
@@ -572,22 +566,15 @@
 
     .swal-daftar-error li { margin-bottom: 6px; }
 
-    /* ================================
-       RESPONSIF
-    ================================= */
-
-    /* Layar sangat lebar */
     @media (min-width: 1400px) {
         .pengajuan-wrapper { max-width: 1120px; }
     }
 
-    /* Tablet */
     @media (max-width: 768px) {
         .stepper { --sp: 8px; --pad-y: 18px; --num: 36px; }
         .step-label { font-size: 11px; }
     }
 
-    /* HP */
     @media (max-width: 576px) {
         .stepper { --sp: 4px; --pad-y: 16px; --num: 30px; gap: 2px; }
         .step-number { font-size: 12px; margin-bottom: 7px; }
@@ -597,23 +584,22 @@
         .form-card .card-header { min-height: 56px; }
         .form-card .card-header i { width: 32px; height: 32px; margin-right: 10px !important; }
 
-        /* 16px mencegah browser iOS memperbesar layar saat input difokuskan */
         .form-control,
         .form-select { min-height: 46px; font-size: 16px; }
 
         .equipment-option { font-size: 13px; padding: 11px 12px; }
         .equipment-option.h-100 { padding: 15px; }
 
-        /* tombol tersusun vertikal, "Selanjutnya" di atas, "Kembali" di bawah */
         .aksi { flex-direction: column-reverse; align-items: stretch; }
         .aksi .btn,
         .aksi > a,
         .aksi > form { width: 100%; }
 
         .summary-item { padding: 12px 14px; }
+
+        .map-container { height: 280px; }
     }
 
-    /* HP kecil: label tahap disembunyikan, judulnya sudah ada di header kartu */
     @media (max-width: 400px) {
         .step-label { display: none; }
         .stepper { --pad-y: 14px; }
@@ -621,7 +607,6 @@
         .section-title { font-size: 14px; }
     }
 
-    /* Layar pendek (HP landscape) */
     @media (max-height: 480px) and (orientation: landscape) {
         .pengajuan-header { padding: 14px 20px; }
         .pengajuan-header p { display: none; }
@@ -629,9 +614,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-        *,
-        *::before,
-        *::after {
+        *, *::before, *::after {
             animation-duration: .01ms !important;
             transition-duration: .01ms !important;
         }
@@ -641,15 +624,11 @@
 <div class="container-fluid py-4">
     <div class="pengajuan-wrapper">
 
-        {{-- HEADER --}}
         <div class="pengajuan-header">
             <h3>Pengajuan Servis</h3>
             <p>Silakan lengkapi data pengajuan servis perangkat Anda.</p>
         </div>
 
-        {{-- Notifikasi berhasil, gagal, dan validasi ditampilkan lewat SweetAlert2 (lihat script di bawah) --}}
-
-        {{-- STEPPER --}}
         <div class="stepper">
             @foreach([
                 1 => 'Data Pelanggan',
@@ -677,7 +656,6 @@
 
         <div class="card form-card">
 
-            {{-- JUDUL CARD --}}
             <div class="card-header">
                 @if($step == 1)
                     <i class="bi bi-person me-2"></i>
@@ -696,9 +674,7 @@
 
             <div class="card-body">
 
-                {{-- LANGKAH 1: DATA PELANGGAN --}}
                 @if($step == 1)
-
                     <form action="{{ route('pengajuan.storeStep1') }}" method="POST">
                         @csrf
 
@@ -749,9 +725,7 @@
                         </div>
                     </form>
 
-                {{-- LANGKAH 2: DATA PERANGKAT --}}
                 @elseif($step == 2)
-
                     <form action="{{ route('pengajuan.storeStep2') }}" method="POST">
                         @csrf
 
@@ -767,7 +741,6 @@
                                     class="form-select"
                                     required>
                                 <option value="">-- Pilih Jenis Perangkat --</option>
-
                                 @foreach($jenisPerangkat as $nilai => $label)
                                     <option value="{{ $nilai }}"
                                         {{ old('jenis_perangkat', $step2['jenis_perangkat'] ?? '') == $nilai ? 'selected' : '' }}>
@@ -850,10 +823,8 @@
                         </div>
                     </form>
 
-                {{-- LANGKAH 3: METODE PENYERAHAN --}}
                 @elseif($step == 3)
-
-                    <form action="{{ route('pengajuan.storeStep3') }}" method="POST">
+                    <form action="{{ route('pengajuan.storeStep3') }}" method="POST" id="formStep3">
                         @csrf
 
                         <h5 class="section-title">
@@ -910,51 +881,78 @@
 
                             <h6 class="section-title">
                                 <i class="bi bi-geo-alt"></i>
-                                Informasi Penjemputan
+                                Tentukan Lokasi Penjemputan
                             </h6>
 
-                            <div class="mb-3">
-                                <label class="form-label">Alamat Penjemputan</label>
+                            <div class="map-search-row">
+                                <div id="pacContainer"></div>
+                            </div>
 
+                            <div id="pickupMap" class="map-container"></div>
+
+                            <div class="map-accuracy-box">
+                                Klik peta atau pilih hasil pencarian untuk mendapatkan titik yang lebih akurat.
+                                Anda juga bisa mengklik nama jalan/toko yang muncul di peta.
+                            </div>
+
+                            <div class="map-coords-info" id="mapCoords">
+                                Koordinat terpilih: -
+                            </div>
+
+                            <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude', $step3['latitude'] ?? '') }}">
+                            <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude', $step3['longitude'] ?? '') }}">
+                            <input type="hidden" name="kelurahan" id="kelurahan" value="{{ old('kelurahan', $step3['kelurahan'] ?? '') }}">
+                            <input type="hidden" name="kecamatan" id="kecamatan" value="{{ old('kecamatan', $step3['kecamatan'] ?? '') }}">
+                            <input type="hidden" name="kota" id="kota" value="{{ old('kota', $step3['kota'] ?? '') }}">
+                            <input type="hidden" name="provinsi" id="provinsi" value="{{ old('provinsi', $step3['provinsi'] ?? '') }}">
+                            <input type="hidden" name="kode_pos" id="kode_pos" value="{{ old('kode_pos', $step3['kode_pos'] ?? '') }}">
+
+                            <div class="mb-3">
+                                <label class="form-label">Alamat Penjemputan (Otomatis dari Peta)</label>
                                 <textarea name="alamat_penjemputan"
                                           id="alamat_penjemputan"
                                           class="form-control"
-                                          rows="3"
-                                          placeholder="Masukkan alamat penjemputan">{{ old('alamat_penjemputan', $step3['alamat_penjemputan'] ?? $step1['alamat'] ?? '') }}</textarea>
+                                          rows="2"
+                                          placeholder="Klik titik di peta atau cari alamat...">{{ old('alamat_penjemputan', $step3['alamat_penjemputan'] ?? $step1['alamat'] ?? '') }}</textarea>
+                                <small class="text-muted">Kolom ini terisi otomatis saat Anda memilih titik lokasi di peta Google Maps. Anda tetap bisa mengedit manual jika perlu.</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
+                                    <label class="form-label mb-0">
+                                        Detail Alamat Tambahan / Patokan
+                                        <span class="optional-label">Opsional</span>
+                                    </label>
+                                    <button type="button" id="btnUseCustomerAddress" class="btn btn-sm btn-outline-secondary py-1 px-2">
+                                        <i class="bi bi-person-lines-fill me-1"></i> Gunakan Alamat Pelanggan
+                                    </button>
+                                </div>
+                                <textarea name="patokan"
+                                          id="patokan"
+                                          class="form-control"
+                                          rows="2"
+                                          placeholder="Contoh: Pagar hitam, rumah sebelah warung, RT 02/RW 05, lantai 2, dll.">{{ old('patokan', $step3['patokan'] ?? '') }}</textarea>
+                                <small class="text-muted">Isi jika titik pada peta kurang akurat, atau klik tombol "Gunakan Alamat Pelanggan" untuk menyalin alamat Anda ke kolom ini.</small>
                             </div>
 
                             <div class="row">
                                 <div class="col-12 col-sm-6 mb-3">
                                     <label class="form-label">Tanggal Penjemputan</label>
-
-                                    <input type="date"
-                                           name="tanggal_penjemputan"
-                                           id="tanggal_penjemputan"
-                                           class="form-control"
-                                           min="{{ date('Y-m-d') }}"
+                                    <input type="date" name="tanggal_penjemputan" id="tanggal_penjemputan"
+                                           class="form-control" min="{{ date('Y-m-d') }}"
                                            value="{{ old('tanggal_penjemputan', $step3['tanggal_penjemputan'] ?? '') }}">
                                 </div>
-
                                 <div class="col-12 col-sm-6 mb-3">
                                     <label class="form-label">Jam Penjemputan</label>
-
-                                    <input type="time"
-                                           name="jam_penjemputan"
-                                           id="jam_penjemputan"
+                                    <input type="time" name="jam_penjemputan" id="jam_penjemputan"
                                            class="form-control"
                                            value="{{ old('jam_penjemputan', $step3['jam_penjemputan'] ?? '') }}">
                                 </div>
                             </div>
 
                             <div class="mb-2">
-                                <label class="form-label">
-                                    Catatan Penjemputan
-                                    <span class="optional-label">Opsional</span>
-                                </label>
-
-                                <textarea name="catatan_penjemputan"
-                                          class="form-control"
-                                          rows="2"
+                                <label class="form-label">Catatan Penjemputan <span class="optional-label">Opsional</span></label>
+                                <textarea name="catatan_penjemputan" class="form-control" rows="2"
                                           placeholder="Catatan tambahan jika ada">{{ old('catatan_penjemputan', $step3['catatan_penjemputan'] ?? '') }}</textarea>
                             </div>
                         </div>
@@ -973,9 +971,7 @@
                         </div>
                     </form>
 
-                {{-- LANGKAH 4: KONFIRMASI --}}
                 @elseif($step == 4)
-
                     <h5 class="section-title">
                         <i class="bi bi-clipboard-check"></i>
                         Periksa Kembali Data Pengajuan
@@ -985,7 +981,6 @@
                         Pastikan seluruh informasi berikut sudah benar sebelum mengirim pengajuan servis.
                     </p>
 
-                    {{-- DATA PELANGGAN --}}
                     <h6 class="fw-bold text-success mb-3">
                         <i class="bi bi-person me-2"></i>
                         Data Pelanggan
@@ -995,41 +990,32 @@
                         <div class="col-12 col-md-6">
                             <div class="summary-item">
                                 <div class="summary-label">Nama Pelanggan</div>
-                                <div class="summary-value">
-                                    {{ $step1['nama_pelanggan'] ?? '-' }}
-                                </div>
+                                <div class="summary-value">{{ $step1['nama_pelanggan'] ?? '-' }}</div>
                             </div>
                         </div>
 
                         <div class="col-12 col-md-6">
                             <div class="summary-item">
                                 <div class="summary-label">Nomor Telepon</div>
-                                <div class="summary-value">
-                                    {{ $step1['nomor_telepon'] ?? '-' }}
-                                </div>
+                                <div class="summary-value">{{ $step1['nomor_telepon'] ?? '-' }}</div>
                             </div>
                         </div>
 
                         <div class="col-12">
                             <div class="summary-item">
                                 <div class="summary-label">Alamat Pelanggan</div>
-                                <div class="summary-value">
-                                    {{ $step1['alamat'] ?? '-' }}
-                                </div>
+                                <div class="summary-value">{{ $step1['alamat'] ?? '-' }}</div>
                             </div>
                         </div>
 
                         <div class="col-12">
                             <div class="summary-item">
                                 <div class="summary-label">Keluhan / Kerusakan</div>
-                                <div class="summary-value">
-                                    {{ $step1['keluhan'] ?? '-' }}
-                                </div>
+                                <div class="summary-value">{{ $step1['keluhan'] ?? '-' }}</div>
                             </div>
                         </div>
                     </div>
 
-                    {{-- DATA PERANGKAT --}}
                     <h6 class="fw-bold text-success mt-4 mb-3">
                         <i class="bi bi-laptop me-2"></i>
                         Data Perangkat
@@ -1039,27 +1025,21 @@
                         <div class="col-12 col-md-6">
                             <div class="summary-item">
                                 <div class="summary-label">Jenis Perangkat</div>
-                                <div class="summary-value">
-                                    {{ $jenisPerangkat[$step2['jenis_perangkat'] ?? ''] ?? '-' }}
-                                </div>
+                                <div class="summary-value">{{ $jenisPerangkat[$step2['jenis_perangkat'] ?? ''] ?? '-' }}</div>
                             </div>
                         </div>
 
                         <div class="col-12 col-md-6">
                             <div class="summary-item">
                                 <div class="summary-label">Merek Perangkat</div>
-                                <div class="summary-value">
-                                    {{ $step2['merek_perangkat'] ?? '-' ?: '-' }}
-                                </div>
+                                <div class="summary-value">{{ $step2['merek_perangkat'] ?? '-' ?: '-' }}</div>
                             </div>
                         </div>
 
                         <div class="col-12 col-md-6">
                             <div class="summary-item">
                                 <div class="summary-label">Tipe / Model</div>
-                                <div class="summary-value">
-                                    {{ $step2['model_perangkat'] ?? '-' ?: '-' }}
-                                </div>
+                                <div class="summary-value">{{ $step2['model_perangkat'] ?? '-' ?: '-' }}</div>
                             </div>
                         </div>
 
@@ -1075,14 +1055,11 @@
                         <div class="col-12">
                             <div class="summary-item">
                                 <div class="summary-label">Catatan Perangkat</div>
-                                <div class="summary-value">
-                                    {{ $step2['catatan_perangkat'] ?? '-' ?: '-' }}
-                                </div>
+                                <div class="summary-value">{{ $step2['catatan_perangkat'] ?? '-' ?: '-' }}</div>
                             </div>
                         </div>
                     </div>
 
-                    {{-- METODE PENYERAHAN --}}
                     <h6 class="fw-bold text-success mt-4 mb-3">
                         <i class="bi bi-truck me-2"></i>
                         Metode Penyerahan
@@ -1108,42 +1085,42 @@
                             <div class="col-12">
                                 <div class="summary-item">
                                     <div class="summary-label">Alamat Penjemputan</div>
-                                    <div class="summary-value">
-                                        {{ $step3['alamat_penjemputan'] ?? '-' }}
-                                    </div>
+                                    <div class="summary-value">{{ $step3['alamat_penjemputan'] ?? '-' }}</div>
                                 </div>
                             </div>
+
+                            @if(!empty($step3['patokan']))
+                                <div class="col-12">
+                                    <div class="summary-item">
+                                        <div class="summary-label">Detail Alamat Tambahan / Patokan</div>
+                                        <div class="summary-value">{{ $step3['patokan'] }}</div>
+                                    </div>
+                                </div>
+                            @endif
 
                             <div class="col-12 col-md-6">
                                 <div class="summary-item">
                                     <div class="summary-label">Tanggal Penjemputan</div>
-                                    <div class="summary-value">
-                                        {{ $step3['tanggal_penjemputan'] ?? '-' }}
-                                    </div>
+                                    <div class="summary-value">{{ $step3['tanggal_penjemputan'] ?? '-' }}</div>
                                 </div>
                             </div>
 
                             <div class="col-12 col-md-6">
                                 <div class="summary-item">
                                     <div class="summary-label">Jam Penjemputan</div>
-                                    <div class="summary-value">
-                                        {{ $step3['jam_penjemputan'] ?? '-' }}
-                                    </div>
+                                    <div class="summary-value">{{ $step3['jam_penjemputan'] ?? '-' }}</div>
                                 </div>
                             </div>
 
                             <div class="col-12">
                                 <div class="summary-item">
                                     <div class="summary-label">Catatan Penjemputan</div>
-                                    <div class="summary-value">
-                                        {{ $step3['catatan_penjemputan'] ?? '-' ?: '-' }}
-                                    </div>
+                                    <div class="summary-value">{{ $step3['catatan_penjemputan'] ?? '-' ?: '-' }}</div>
                                 </div>
                             </div>
                         @endif
                     </div>
 
-                    {{-- KONFIRMASI --}}
                     <div class="alert alert-warning mt-4">
                         <i class="bi bi-exclamation-triangle-fill me-2"></i>
                         <strong>Konfirmasi Pengajuan Servis</strong>
@@ -1153,7 +1130,6 @@
                     </div>
 
                     <div class="aksi mt-4">
-
                         <a href="{{ route('pengajuan.step3') }}"
                            class="btn btn-outline-secondary">
                             <i class="bi bi-arrow-left me-1"></i>
@@ -1171,9 +1147,7 @@
                                 Simpan Pengajuan
                             </button>
                         </form>
-
                     </div>
-
                 @endif
 
             </div>
@@ -1186,7 +1160,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const adaSwal = typeof Swal !== 'undefined';
 
-    // Pengaturan dasar semua SweetAlert pada halaman ini
     const Alert = adaSwal ? Swal.mixin({
         confirmButtonColor: '#14804a',
         cancelButtonColor: '#6c7a72',
@@ -1199,29 +1172,15 @@ document.addEventListener('DOMContentLoaded', function () {
         return el.innerHTML;
     }
 
-
-    /* =====================================
-       PILIHAN METODE PENYERAHAN
-    ===================================== */
-
-    const radioMetode = document.querySelectorAll(
-        'input[name="metode_penyerahan"]'
-    );
-
+    const radioMetode = document.querySelectorAll('input[name="metode_penyerahan"]');
     const pickupSection = document.getElementById('pickupSection');
-
     const alamat = document.getElementById('alamat_penjemputan');
     const tanggal = document.getElementById('tanggal_penjemputan');
     const jam = document.getElementById('jam_penjemputan');
 
     function aturPenjemputan() {
-
-        const pilihan = document.querySelector(
-            'input[name="metode_penyerahan"]:checked'
-        );
-
-        const aktif = pilihan &&
-                      pilihan.value === 'jemput_perangkat';
+        const pilihan = document.querySelector('input[name="metode_penyerahan"]:checked');
+        const aktif = pilihan && pilihan.value === 'jemput_perangkat';
 
         if (!pickupSection) return;
 
@@ -1230,6 +1189,10 @@ document.addEventListener('DOMContentLoaded', function () {
         if (alamat) alamat.required = aktif;
         if (tanggal) tanggal.required = aktif;
         if (jam) jam.required = aktif;
+
+        if (aktif && typeof window.initPickupMap === 'function') {
+            window.initPickupMap();
+        }
     }
 
     radioMetode.forEach(function (radio) {
@@ -1238,15 +1201,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     aturPenjemputan();
 
-
-    /* =====================================
-       KONFIRMASI SEBELUM SIMPAN (SWEETALERT2)
-    ===================================== */
-
     const formKonfirmasi = document.getElementById('formKonfirmasi');
 
     if (formKonfirmasi && adaSwal) {
-
         formKonfirmasi.addEventListener('submit', function (event) {
             event.preventDefault();
 
@@ -1260,10 +1217,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 reverseButtons: true,
                 focusCancel: true
             }).then(function (hasil) {
-
                 if (!hasil.isConfirmed) return;
 
-                // Tampilkan loading agar tidak diklik dua kali
                 Alert.fire({
                     title: 'Menyimpan pengajuan...',
                     text: 'Mohon tunggu sebentar.',
@@ -1278,17 +1233,10 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-
-    /* =====================================
-       NOTIFIKASI DARI SERVER (SWEETALERT2)
-    ===================================== */
-
     const notif = @json($notif);
 
     if (notif && adaSwal) {
-
         if (notif.tipe === 'success') {
-
             Alert.fire({
                 icon: 'success',
                 title: 'Pengajuan berhasil disimpan',
@@ -1304,7 +1252,6 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
         } else if (notif.tipe === 'error') {
-
             Alert.fire({
                 icon: 'error',
                 title: 'Terjadi kesalahan',
@@ -1313,7 +1260,6 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
         } else if (notif.tipe === 'validasi') {
-
             Alert.fire({
                 icon: 'warning',
                 title: 'Periksa kembali data yang diisi',
@@ -1326,8 +1272,270 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
     }
-
 });
 </script>
+
+@if($step == 3)
+<script>
+window.initPickupMap = function () {
+    if (window.__pickupMapInitialized) return;
+    window.__pickupMapInitialized = true;
+
+    const mapDiv = document.getElementById('pickupMap');
+    const pacContainer = document.getElementById('pacContainer');
+    const latInput = document.getElementById('latitude');
+    const lngInput = document.getElementById('longitude');
+    const alamatTextarea = document.getElementById('alamat_penjemputan');
+    const patokanTextarea = document.getElementById('patokan');
+    const coordsInfo = document.getElementById('mapCoords');
+    const btnUseCustomer = document.getElementById('btnUseCustomerAddress');
+
+    if (!mapDiv || !pacContainer) return;
+    if (typeof google === 'undefined' || !google.maps) return;
+
+    let map, marker, geocoder, geocodeTimeout, reverseTimeout;
+
+    const startPos = {
+        lat: parseFloat(latInput?.value) || -6.200000,
+        lng: parseFloat(lngInput?.value) || 106.816666
+    };
+
+    map = new google.maps.Map(mapDiv, {
+        center: startPos,
+        zoom: 15,
+        mapTypeId: 'roadmap',
+        mapTypeControl: true,
+        streetViewControl: true,
+        fullscreenControl: true,
+        zoomControl: true,
+        gestureHandling: 'greedy',
+        clickableIcons: false
+    });
+
+    marker = new google.maps.Marker({
+        position: startPos,
+        map: map,
+        title: 'Lokasi Penjemputan',
+        draggable: true
+    });
+
+    geocoder = new google.maps.Geocoder();
+
+    google.maps.event.addListener(map, 'click', function (e) {
+        if (e.latLng) {
+            marker.setPosition(e.latLng);
+            updateCoordsAndAddress(e.latLng);
+        }
+    });
+
+    google.maps.event.addListener(marker, 'dragend', function () {
+        const loc = marker.getPosition();
+        if (loc) {
+            updateCoordsAndAddress(loc);
+        }
+    });
+
+    if (google.maps.places && google.maps.places.PlaceAutocompleteElement) {
+        const placeAutocomplete = new google.maps.places.PlaceAutocompleteElement();
+        placeAutocomplete.style.width = '100%';
+        pacContainer.appendChild(placeAutocomplete);
+
+        placeAutocomplete.addEventListener('gmp-select', async (event) => {
+            const place = event.placePrediction.toPlace();
+            await place.fetchFields({
+                fields: ['location', 'formattedAddress', 'addressComponents', 'displayName']
+            });
+            if (!place.location) return;
+
+            map.panTo(place.location);
+            map.setZoom(17);
+            marker.setPosition(place.location);
+            latInput.value = place.location.lat();
+            lngInput.value = place.location.lng();
+
+            if (coordsInfo) {
+                coordsInfo.textContent = 'Koordinat terpilih: ' +
+                    place.location.lat().toFixed(6) + ', ' + place.location.lng().toFixed(6);
+            }
+
+            const nama = place.displayName?.text ? place.displayName.text + ', ' : '';
+            alamatTextarea.value = (nama + (place.formattedAddress || '')).trim();
+
+            if (place.addressComponents && place.addressComponents.length) {
+                fillRegionComponents(place.addressComponents);
+            } else {
+                reverseGeocodeNominatim(place.location.lat(), place.location.lng());
+            }
+        });
+    }
+
+    if (btnUseCustomer) {
+        btnUseCustomer.addEventListener('click', function () {
+            const alamatPelanggan = @json($step1['alamat'] ?? '');
+            if (alamatPelanggan) {
+                patokanTextarea.value = alamatPelanggan;
+                patokanTextarea.focus();
+            }
+        });
+    }
+
+    function reverseGeocodeNominatim(lat, lng) {
+        const url = `{{ url('/api/reverse-geocode') }}?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`;
+
+        alamatTextarea.value = 'Mencari alamat...';
+
+        fetch(url, {
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data && data.display_name) {
+                const a = data.address || {};
+
+                let bagian = [];
+
+                const road = a.road || a.pedestrian || a.neighbourhood || '';
+                if (road) bagian.push(road);
+
+                const desa = a.village || a.suburb || a.neighbourhood || a.hamlet || '';
+                if (desa && desa !== road) bagian.push(desa);
+
+                const kec = a.city_district || a.district || a.county || '';
+                if (kec) bagian.push(kec);
+
+                const kota = a.city || a.town || a.municipality || a.county || '';
+                if (kota && kota !== kec) bagian.push(kota);
+
+                const prov = a.state || a.region || '';
+                if (prov) bagian.push(prov);
+
+                const pos = a.postcode || '';
+                if (pos) bagian.push(pos);
+
+                const alamatLengkap = bagian.length
+                    ? bagian.join(', ')
+                    : data.display_name;
+
+                alamatTextarea.value = alamatLengkap;
+
+                if (a.village || a.suburb || a.neighbourhood) {
+                    document.getElementById('kelurahan').value = a.village || a.suburb || a.neighbourhood;
+                }
+                if (a.city_district || a.district || a.county) {
+                    document.getElementById('kecamatan').value = a.city_district || a.district || a.county;
+                }
+                if (a.city || a.town || a.municipality) {
+                    document.getElementById('kota').value = a.city || a.town || a.municipality;
+                }
+                if (a.state || a.region) {
+                    document.getElementById('provinsi').value = a.state || a.region;
+                }
+                if (a.postcode) {
+                    document.getElementById('kode_pos').value = a.postcode;
+                }
+            } else {
+                alamatTextarea.value = 'Lokasi terpilih (' +
+                    Number(lat).toFixed(6) + ', ' + Number(lng).toFixed(6) + ')';
+            }
+        })
+        .catch(() => {
+            alamatTextarea.value = 'Lokasi terpilih (' +
+                Number(lat).toFixed(6) + ', ' + Number(lng).toFixed(6) + ')';
+        });
+    }
+
+    function updateCoordsAndAddress(latLng) {
+        const lat = typeof latLng.lat === 'function' ? latLng.lat() : latLng.lat;
+        const lng = typeof latLng.lng === 'function' ? latLng.lng() : latLng.lng();
+
+        latInput.value = lat;
+        lngInput.value = lng;
+
+        if (coordsInfo) {
+            coordsInfo.textContent = 'Koordinat terpilih: ' +
+                Number(lat).toFixed(6) + ', ' + Number(lng).toFixed(6);
+        }
+
+        alamatTextarea.value = 'Mencari alamat...';
+
+        clearTimeout(geocodeTimeout);
+        geocodeTimeout = setTimeout(function () {
+            if (geocoder) {
+                geocoder.geocode({ location: latLng }, function (results, status) {
+                    if (status === 'OK' && results && results[0]) {
+                        setAlamatFromGeocode(results[0]);
+                    } else {
+                        reverseGeocodeNominatim(lat, lng);
+                    }
+                });
+            } else {
+                reverseGeocodeNominatim(lat, lng);
+            }
+        }, 350);
+    }
+
+    function setAlamatFromGeocode(res) {
+        let namaJalan = '';
+        (res.address_components || []).forEach(function (c) {
+            if ((c.types || []).includes('route')) {
+                namaJalan = c.long_name;
+            }
+        });
+
+        let alamatLengkap = res.formatted_address || '';
+        if (namaJalan && alamatLengkap && !alamatLengkap.toLowerCase().includes(namaJalan.toLowerCase())) {
+            alamatLengkap = namaJalan + ', ' + alamatLengkap;
+        }
+
+        if (alamatLengkap) {
+            alamatTextarea.value = alamatLengkap;
+        }
+
+        fillRegionComponents(res.address_components || []);
+    }
+
+    function fillRegionComponents(comp) {
+        let kel = '', kec = '', kota = '', prov = '', pos = '';
+        comp.forEach(function (c) {
+            const types = c.types || [];
+            const nama = c.longText || c.long_name || '';
+            if (types.includes('administrative_area_level_4') || types.includes('sublocality_level_1')) kel = nama;
+            if (types.includes('administrative_area_level_3')) kec = nama;
+            if (types.includes('administrative_area_level_2') || types.includes('locality')) kota = nama;
+            if (types.includes('administrative_area_level_1')) prov = nama;
+            if (types.includes('postal_code')) pos = nama;
+        });
+
+        if (kel && document.getElementById('kelurahan')) document.getElementById('kelurahan').value = kel;
+        if (kec && document.getElementById('kecamatan')) document.getElementById('kecamatan').value = kec;
+        if (kota && document.getElementById('kota')) document.getElementById('kota').value = kota;
+        if (prov && document.getElementById('provinsi')) document.getElementById('provinsi').value = prov;
+        if (pos && document.getElementById('kode_pos')) document.getElementById('kode_pos').value = pos;
+    }
+};
+</script>
+<script>
+(function loadGoogleMapsWhenNeeded() {
+    if (window.__gmapsLoaded) return;
+    window.__gmapsLoaded = true;
+
+    const apiKey = @json(config('services.google_maps.api_key'));
+    const script = document.createElement('script');
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places,geocoding&loading=async&v=weekly`;
+    script.async = true;
+    script.defer = true;
+    script.onload = function () {
+        const pilihan = document.querySelector('input[name="metode_penyerahan"]:checked');
+        if (pilihan && pilihan.value === 'jemput_perangkat') {
+            window.initPickupMap();
+        }
+    };
+    document.head.appendChild(script);
+})();
+</script>
+@endif
 
 @endsection

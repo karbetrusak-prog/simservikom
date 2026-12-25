@@ -35,4 +35,33 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Gemini API (Google AI)
+    |--------------------------------------------------------------------------
+    |
+    | Konfigurasi untuk integrasi Google Gemini API pada fitur chatbot.
+    |
+    */
+
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY'),
+        'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+        'timeout' => env('GEMINI_TIMEOUT', 15),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Google Maps API
+    |--------------------------------------------------------------------------
+    |
+    | Konfigurasi untuk Google Maps JavaScript API, Places API, dan
+    | Geocoding API pada fitur penentuan lokasi penjemputan perangkat.
+    |
+    */
+
+    'google_maps' => [
+        'api_key' => env('GOOGLE_MAPS_API_KEY'),
+    ],
+
 ];

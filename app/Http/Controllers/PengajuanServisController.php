@@ -9,9 +9,6 @@ use Illuminate\Support\Str;
 
 class PengajuanServisController extends Controller
 {
-    /**
-     * Memulai pengajuan servis baru.
-     */
     public function create()
     {
         session()->forget('pengajuan_servis');
@@ -19,9 +16,6 @@ class PengajuanServisController extends Controller
         return redirect()->route('pengajuan.step1');
     }
 
-    /**
-     * LANGKAH 1: Menampilkan form data pelanggan.
-     */
     public function step1()
     {
         return view('pengajuan.form', [
@@ -30,9 +24,6 @@ class PengajuanServisController extends Controller
         ]);
     }
 
-    /**
-     * Menyimpan data pelanggan.
-     */
     public function storeStep1(Request $request)
     {
         $validated = $request->validate([
@@ -52,9 +43,6 @@ class PengajuanServisController extends Controller
         return redirect()->route('pengajuan.step2');
     }
 
-    /**
-     * LANGKAH 2: Menampilkan form data perangkat.
-     */
     public function step2()
     {
         if (!session()->has('pengajuan_servis.step1')) {
@@ -68,13 +56,6 @@ class PengajuanServisController extends Controller
         ]);
     }
 
-    /**
-     * Menyimpan data perangkat.
-     *
-     * Jenis perangkat wajib dipilih.
-     * Merek dan model boleh dikosongkan.
-     * Serial Number sudah dihapus.
-     */
     public function storeStep2(Request $request)
     {
         $validated = $request->validate([
@@ -91,15 +72,11 @@ class PengajuanServisController extends Controller
             'model_perangkat.max' => 'Tipe atau model maksimal 120 karakter.',
         ]);
 
-        // Simpan data perangkat ke session.
         session()->put('pengajuan_servis.step2', $validated);
 
         return redirect()->route('pengajuan.step3');
     }
 
-    /**
-     * LANGKAH 3: Menampilkan form metode penyerahan.
-     */
     public function step3()
     {
         if (!session()->has('pengajuan_servis.step1')) {
@@ -118,27 +95,31 @@ class PengajuanServisController extends Controller
         ]);
     }
 
-    /**
-     * Menyimpan metode penyerahan perangkat.
-     */
     public function storeStep3(Request $request)
     {
         $validated = $request->validate([
             'metode_penyerahan' => 'required|in:antar_ke_toko,jemput_perangkat',
-
             'alamat_penjemputan' => 'required_if:metode_penyerahan,jemput_perangkat|nullable|string',
-
             'tanggal_penjemputan' => 'required_if:metode_penyerahan,jemput_perangkat|nullable|date|after_or_equal:today',
-
             'jam_penjemputan' => 'required_if:metode_penyerahan,jemput_perangkat|nullable|date_format:H:i',
-
             'catatan_penjemputan' => 'nullable|string',
+
+            'latitude' => 'required_if:metode_penyerahan,jemput_perangkat|nullable|numeric|between:-90,90',
+            'longitude' => 'required_if:metode_penyerahan,jemput_perangkat|nullable|numeric|between:-180,180',
+            'kelurahan' => 'nullable|string|max:100',
+            'kecamatan' => 'nullable|string|max:100',
+            'kota' => 'nullable|string|max:100',
+            'provinsi' => 'nullable|string|max:100',
+            'kode_pos' => 'nullable|string|max:10',
+            'patokan' => 'nullable|string|max:2000',
         ], [
             'metode_penyerahan.required' => 'Metode penyerahan wajib dipilih.',
             'alamat_penjemputan.required_if' => 'Alamat penjemputan wajib diisi.',
             'tanggal_penjemputan.required_if' => 'Tanggal penjemputan wajib diisi.',
             'tanggal_penjemputan.after_or_equal' => 'Tanggal penjemputan tidak boleh sebelum hari ini.',
             'jam_penjemputan.required_if' => 'Jam penjemputan wajib diisi.',
+            'latitude.required_if' => 'Silakan pilih titik lokasi penjemputan pada peta terlebih dahulu.',
+            'longitude.required_if' => 'Silakan pilih titik lokasi penjemputan pada peta terlebih dahulu.',
         ]);
 
         session()->put('pengajuan_servis.step3', $validated);
@@ -146,9 +127,6 @@ class PengajuanServisController extends Controller
         return redirect()->route('pengajuan.konfirmasi');
     }
 
-    /**
-     * LANGKAH 4: Menampilkan halaman konfirmasi.
-     */
     public function konfirmasi()
     {
         $data = session('pengajuan_servis', []);
@@ -168,9 +146,6 @@ class PengajuanServisController extends Controller
         ]);
     }
 
-    /**
-     * Menyimpan pengajuan servis ke database.
-     */
     public function store()
     {
         $data = session('pengajuan_servis', []);
@@ -198,7 +173,6 @@ class PengajuanServisController extends Controller
         try {
             DB::beginTransaction();
 
-            // Membuat nomor pengajuan servis yang unik.
             do {
                 $nomorServis = 'SRV-' . date('Ymd') . '-' . strtoupper(Str::random(5));
 
@@ -208,27 +182,17 @@ class PengajuanServisController extends Controller
 
             } while ($sudahAda);
 
-            // Menyimpan data utama pengajuan servis.
             $requestId = DB::table('service_requests')->insertGetId([
                 'request_code' => $nomorServis,
                 'customer_id' => $user->id,
-
-                // Jenis layanan tidak digunakan.
                 'service_type_id' => null,
-
                 'device_category' => $step2['jenis_perangkat'],
                 'device_brand' => $step2['merek_perangkat'] ?? null,
                 'device_model' => $step2['model_perangkat'] ?? null,
-
-                // Serial Number tidak digunakan.
-                // Kolom serial_number pada database tetap boleh ada.
-
                 'customer_complaint' => $step1['keluhan'],
                 'request_method' => $step3['metode_penyerahan'],
                 'request_status' => 'menunggu_pemeriksaan',
                 'submitted_at' => now(),
-
-                // Menyimpan informasi tambahan.
                 'notes' => json_encode([
                     'nama_pelanggan' => $step1['nama_pelanggan'],
                     'nomor_telepon' => $step1['nomor_telepon'],
@@ -236,15 +200,20 @@ class PengajuanServisController extends Controller
                     'kelengkapan' => $step2['kelengkapan'] ?? [],
                     'catatan_perangkat' => $step2['catatan_perangkat'] ?? null,
                     'catatan_penjemputan' => $step3['catatan_penjemputan'] ?? null,
+                    'latitude' => $step3['latitude'] ?? null,
+                    'longitude' => $step3['longitude'] ?? null,
+                    'patokan' => $step3['patokan'] ?? null,
+                    'kelurahan' => $step3['kelurahan'] ?? null,
+                    'kecamatan' => $step3['kecamatan'] ?? null,
+                    'kota' => $step3['kota'] ?? null,
+                    'provinsi' => $step3['provinsi'] ?? null,
+                    'kode_pos' => $step3['kode_pos'] ?? null,
                 ], JSON_UNESCAPED_UNICODE),
-
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
 
-            // Menyimpan jadwal penjemputan jika dipilih pelanggan.
             if ($step3['metode_penyerahan'] === 'jemput_perangkat') {
-
                 DB::table('pickup_return_schedules')->insert([
                     'service_request_id' => $requestId,
                     'schedule_type' => 'penjemputan',
@@ -252,6 +221,14 @@ class PengajuanServisController extends Controller
                     'recipient_name' => $step1['nama_pelanggan'],
                     'contact_number' => $step1['nomor_telepon'],
                     'address' => $step3['alamat_penjemputan'],
+                    'latitude' => $step3['latitude'] ?? null,
+                    'longitude' => $step3['longitude'] ?? null,
+                    'patokan' => $step3['patokan'] ?? null,
+                    'kelurahan' => $step3['kelurahan'] ?? null,
+                    'kecamatan' => $step3['kecamatan'] ?? null,
+                    'kota' => $step3['kota'] ?? null,
+                    'provinsi' => $step3['provinsi'] ?? null,
+                    'kode_pos' => $step3['kode_pos'] ?? null,
                     'scheduled_at' => $step3['tanggal_penjemputan']
                         . ' ' . $step3['jam_penjemputan'] . ':00',
                     'schedule_status' => 'menunggu',
@@ -262,7 +239,6 @@ class PengajuanServisController extends Controller
                 ]);
             }
 
-            // Mencatat riwayat status awal pengajuan.
             DB::table('service_request_status_histories')->insert([
                 'service_request_id' => $requestId,
                 'old_status' => null,
@@ -276,7 +252,6 @@ class PengajuanServisController extends Controller
 
             DB::commit();
 
-            // Menghapus session setelah pengajuan berhasil disimpan.
             session()->forget('pengajuan_servis');
 
             return redirect()->route('pengajuan.step1')
@@ -286,9 +261,7 @@ class PengajuanServisController extends Controller
                 );
 
         } catch (\Throwable $e) {
-
             DB::rollBack();
-
             report($e);
 
             return redirect()->route('pengajuan.konfirmasi')

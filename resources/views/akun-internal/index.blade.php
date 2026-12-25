@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('content')
@@ -98,7 +97,7 @@
 
                                 <td class="text-center">
 
-                                    @if($item->status_akun == 'aktif')
+                                    @if((int) $item->is_active === 1)
                                         <span class="badge bg-success">Aktif</span>
                                     @else
                                         <span class="badge bg-danger">Tidak Aktif</span>

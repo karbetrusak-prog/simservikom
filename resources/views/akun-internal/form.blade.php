@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('content')
@@ -132,17 +131,17 @@
                             Status Akun *
                         </label>
 
-                        <select name="status_akun" class="form-select" required>
+                        @php
+                            $statusTerpilih = old('is_active', $akun->is_active ?? 1);
+                        @endphp
 
-                            <option value="">-- Pilih Status --</option>
+                        <select name="is_active" class="form-select" required>
 
-                            <option value="aktif"
-                                @selected(old('status_akun', $akun->status_akun ?? 'aktif') == 'aktif')>
+                            <option value="1" @selected((string) $statusTerpilih === '1')>
                                 Aktif
                             </option>
 
-                            <option value="tidak_aktif"
-                                @selected(old('status_akun', $akun->status_akun ?? '') == 'tidak_aktif')>
+                            <option value="0" @selected((string) $statusTerpilih === '0')>
                                 Tidak Aktif
                             </option>
 

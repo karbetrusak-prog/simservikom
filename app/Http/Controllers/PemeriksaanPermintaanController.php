@@ -97,6 +97,57 @@ class PemeriksaanPermintaanController extends Controller
 
     /*
     |--------------------------------------------------------------------------
+    | DETAIL PENGAJUAN SERVIS (dengan peta read-only jika dijemput)
+    |--------------------------------------------------------------------------
+    */
+
+    public function detail($id)
+    {
+        $pengajuan = DB::table('service_requests as sr')
+            ->leftJoin('users as u', 'u.id', '=', 'sr.customer_id')
+            ->leftJoin('service_types as st', 'st.id', '=', 'sr.service_type_id')
+            ->select(
+                'sr.*',
+                'u.name as nama_pelanggan',
+                'u.whatsapp as no_telepon_pelanggan',
+                'u.address as alamat_pelanggan',
+                'st.service_name as nama_layanan'
+            )
+            ->where('sr.id', $id)
+            ->first();
+
+        abort_if(!$pengajuan, 404, 'Pengajuan tidak ditemukan.');
+
+        $catatan = json_decode($pengajuan->notes ?? '{}', true);
+        if (!is_array($catatan)) {
+            $catatan = [];
+        }
+
+        $pemeriksaan = DB::table('service_request_inspections')
+            ->where('service_request_id', $id)
+            ->first();
+
+        $pickup = DB::table('pickup_return_schedules')
+            ->where('service_request_id', $id)
+            ->where('schedule_type', 'penjemputan')
+            ->first();
+
+        $riwayatStatus = DB::table('service_request_status_histories')
+            ->where('service_request_id', $id)
+            ->orderByDesc('changed_at')
+            ->get();
+
+        return view('pemeriksaan.detail', compact(
+            'pengajuan',
+            'catatan',
+            'pemeriksaan',
+            'pickup',
+            'riwayatStatus'
+        ));
+    }
+
+    /*
+    |--------------------------------------------------------------------------
     | S2-1-b: FORM PEMERIKSAAN KELENGKAPAN
     |--------------------------------------------------------------------------
     */
@@ -110,6 +161,7 @@ class PemeriksaanPermintaanController extends Controller
         $pengajuan = null;
         $pemeriksaan = null;
         $catatan = [];
+        $pickup = null;
 
         if ($request->filled('pengajuan_id')) {
 
@@ -158,6 +210,11 @@ class PemeriksaanPermintaanController extends Controller
             if (!is_array($catatan)) {
                 $catatan = [];
             }
+
+            $pickup = DB::table('pickup_return_schedules')
+                ->where('service_request_id', $pengajuan->id)
+                ->where('schedule_type', 'penjemputan')
+                ->first();
         }
 
         return view(
@@ -166,7 +223,8 @@ class PemeriksaanPermintaanController extends Controller
                 'pengajuanList',
                 'pengajuan',
                 'pemeriksaan',
-                'catatan'
+                'catatan',
+                'pickup'
             )
         );
     }
@@ -179,16 +237,6 @@ class PemeriksaanPermintaanController extends Controller
 
     public function storeInspection(Request $request)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | NORMALISASI CHECKBOX
-        |--------------------------------------------------------------------------
-        |
-        | Checkbox HTML yang tidak dicentang biasanya tidak dikirim.
-        | Karena itu, nilai yang tidak ada dianggap 0.
-        |
-        */
-
         $kolomChecklist = [
             'customer_data_complete',
             'device_data_complete',
@@ -213,12 +261,6 @@ class PemeriksaanPermintaanController extends Controller
         }
 
         $request->merge($normalisasi);
-
-        /*
-        |--------------------------------------------------------------------------
-        | VALIDASI DATA
-        |--------------------------------------------------------------------------
-        */
 
         $validated = $request->validate([
 
@@ -262,12 +304,6 @@ class PemeriksaanPermintaanController extends Controller
 
         $id = $validated['pengajuan_id'];
 
-        /*
-        |--------------------------------------------------------------------------
-        | KONVERSI NILAI CHECKLIST KE INTEGER
-        |--------------------------------------------------------------------------
-        */
-
         $customerComplete =
             (int) $validated['customer_data_complete'];
 
@@ -283,12 +319,6 @@ class PemeriksaanPermintaanController extends Controller
         $documentComplete =
             (int) $validated['supporting_document_complete'];
 
-        /*
-        |--------------------------------------------------------------------------
-        | PERHITUNGAN KELENGKAPAN
-        |--------------------------------------------------------------------------
-        */
-
         $lengkap =
             $customerComplete === 1 &&
             $deviceComplete === 1 &&
@@ -299,12 +329,6 @@ class PemeriksaanPermintaanController extends Controller
         $hasilPemeriksaan = $lengkap
             ? 'lengkap'
             : 'belum_lengkap';
-
-        /*
-        |--------------------------------------------------------------------------
-        | DATA YANG AKAN DISIMPAN
-        |--------------------------------------------------------------------------
-        */
 
         $data = [
 
@@ -328,12 +352,6 @@ class PemeriksaanPermintaanController extends Controller
             'updated_at' => now(),
 
         ];
-
-        /*
-        |--------------------------------------------------------------------------
-        | SIMPAN / UPDATE PEMERIKSAAN
-        |--------------------------------------------------------------------------
-        */
 
         DB::transaction(function () use ($id, $data) {
 
@@ -365,12 +383,6 @@ class PemeriksaanPermintaanController extends Controller
             }
         });
 
-        /*
-        |--------------------------------------------------------------------------
-        | REDIRECT
-        |--------------------------------------------------------------------------
-        */
-
         return redirect()
             ->route('pemeriksaan.kelengkapan', [
                 'pengajuan_id' => $id,
@@ -396,6 +408,7 @@ class PemeriksaanPermintaanController extends Controller
             ->get();
 
         $pengajuan = null;
+        $pickup = null;
 
         if ($request->filled('pengajuan_id')) {
 
@@ -411,31 +424,31 @@ class PemeriksaanPermintaanController extends Controller
                 404,
                 'Pengajuan tidak ditemukan.'
             );
+
+            $pickup = DB::table('pickup_return_schedules')
+                ->where('service_request_id', $pengajuan->id)
+                ->where('schedule_type', 'penjemputan')
+                ->first();
         }
 
         return view(
             'pemeriksaan.status',
             compact(
                 'pengajuanList',
-                'pengajuan'
+                'pengajuan',
+                'pickup'
             )
         );
     }
 
     /*
     |--------------------------------------------------------------------------
-    | S2-1-c: SIMPAN PERUBAHAN STATUS
+    | S2-1-c: SIMPAN PERUBAHAN STATUS + NOTIFIKASI PELANGGAN
     |--------------------------------------------------------------------------
     */
 
     public function simpanPerubahanStatus(Request $request)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | VALIDASI REQUEST
-        |--------------------------------------------------------------------------
-        */
-
         $validated = $request->validate([
 
             'pengajuan_id' => [
@@ -477,12 +490,6 @@ class PemeriksaanPermintaanController extends Controller
 
             DB::transaction(function () use ($validated, $id) {
 
-                /*
-                |--------------------------------------------------------------------------
-                | AMBIL DATA PENGAJUAN
-                |--------------------------------------------------------------------------
-                */
-
                 $pengajuan = DB::table('service_requests')
                     ->where('id', $id)
                     ->lockForUpdate()
@@ -495,12 +502,6 @@ class PemeriksaanPermintaanController extends Controller
                 }
 
                 $statusLama = $pengajuan->request_status;
-
-                /*
-                |--------------------------------------------------------------------------
-                | AMBIL DATA PEMERIKSAAN
-                |--------------------------------------------------------------------------
-                */
 
                 $pemeriksaan = DB::table(
                     'service_request_inspections'
@@ -518,12 +519,6 @@ class PemeriksaanPermintaanController extends Controller
                         'Lakukan pemeriksaan kelengkapan terlebih dahulu.'
                     );
                 }
-
-                /*
-                |--------------------------------------------------------------------------
-                | HITUNG KELENGKAPAN BERDASARKAN CHECKLIST
-                |--------------------------------------------------------------------------
-                */
 
                 $customerComplete =
                     (int) $pemeriksaan->customer_data_complete === 1;
@@ -547,12 +542,6 @@ class PemeriksaanPermintaanController extends Controller
                     $deliveryComplete &&
                     $documentComplete;
 
-                /*
-                |--------------------------------------------------------------------------
-                | SINKRONISASI INSPECTION RESULT
-                |--------------------------------------------------------------------------
-                */
-
                 $hasilPemeriksaan = $lengkap
                     ? 'lengkap'
                     : 'belum_lengkap';
@@ -570,12 +559,6 @@ class PemeriksaanPermintaanController extends Controller
 
                     ]);
 
-                /*
-                |--------------------------------------------------------------------------
-                | VALIDASI JIKA STATUS DITERIMA
-                |--------------------------------------------------------------------------
-                */
-
                 if (
                     $validated['status_baru'] === 'diterima'
                     && !$lengkap
@@ -585,12 +568,6 @@ class PemeriksaanPermintaanController extends Controller
                         'Pengajuan belum dapat diterima karena data pemeriksaan belum lengkap. Pastikan kelima checklist bernilai 1.'
                     );
                 }
-
-                /*
-                |--------------------------------------------------------------------------
-                | UPDATE STATUS PENGAJUAN
-                |--------------------------------------------------------------------------
-                */
 
                 DB::table('service_requests')
                     ->where('id', $id)
@@ -603,12 +580,6 @@ class PemeriksaanPermintaanController extends Controller
 
                     ]);
 
-                /*
-                |--------------------------------------------------------------------------
-                | CEK TABEL RIWAYAT
-                |--------------------------------------------------------------------------
-                */
-
                 if (
                     !Schema::hasTable(
                         'service_request_status_histories'
@@ -619,12 +590,6 @@ class PemeriksaanPermintaanController extends Controller
                         'Tabel riwayat perubahan status tidak ditemukan.'
                     );
                 }
-
-                /*
-                |--------------------------------------------------------------------------
-                | DATA RIWAYAT PERUBAHAN STATUS
-                |--------------------------------------------------------------------------
-                */
 
                 $historyData = [
 
@@ -649,12 +614,6 @@ class PemeriksaanPermintaanController extends Controller
 
                 ];
 
-                /*
-                |--------------------------------------------------------------------------
-                | SESUAIKAN DENGAN KOLOM DATABASE
-                |--------------------------------------------------------------------------
-                */
-
                 $historyData = array_filter(
                     $historyData,
                     function ($value, $column) {
@@ -668,15 +627,65 @@ class PemeriksaanPermintaanController extends Controller
                     ARRAY_FILTER_USE_BOTH
                 );
 
-                /*
-                |--------------------------------------------------------------------------
-                | SIMPAN RIWAYAT
-                |--------------------------------------------------------------------------
-                */
-
                 DB::table(
                     'service_request_status_histories'
                 )->insert($historyData);
+
+                /*
+                |--------------------------------------------------------------
+                | 4. BUAT NOTIFIKASI UNTUK PELANGGAN
+                |--------------------------------------------------------------
+                */
+
+                if ($statusLama !== $validated['status_baru']) {
+
+                    $statusLamaLabel = ucwords(
+                        str_replace('_', ' ', (string) $statusLama)
+                    );
+
+                    $statusBaruLabel = ucwords(
+                        str_replace('_', ' ', $validated['status_baru'])
+                    );
+
+                    $judul = 'Perubahan Status Servis';
+
+                    $isi = 'Servis ' . $pengajuan->request_code .
+                        ' telah berubah status dari ' .
+                        $statusLamaLabel .
+                        ' menjadi ' .
+                        $statusBaruLabel . '.';
+
+                    if (!empty($validated['catatan'])) {
+                        $isi .= ' Keterangan: ' . $validated['catatan'];
+                    }
+
+                    $notifData = [
+                        'user_id' => $pengajuan->customer_id,
+                        'service_request_id' => $id,
+                        'title' => $judul,
+                        'message' => $isi,
+                        'notification_type' => 'status_servis',
+                        'target_url' => url('/notifikasi'),
+                        'read_at' => null,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ];
+
+                    if (Schema::hasTable('notifications')) {
+                        $notifData = array_filter(
+                            $notifData,
+                            function ($value, $column) {
+                                return Schema::hasColumn(
+                                    'notifications',
+                                    $column
+                                );
+                            },
+                            ARRAY_FILTER_USE_BOTH
+                        );
+
+                        DB::table('notifications')->insert($notifData);
+                    }
+                }
 
             });
 
@@ -687,12 +696,6 @@ class PemeriksaanPermintaanController extends Controller
                 ->with('error', $e->getMessage());
 
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | REDIRECT SETELAH BERHASIL
-        |--------------------------------------------------------------------------
-        */
 
         return redirect()
             ->route('pemeriksaan.perubahanStatus', [
